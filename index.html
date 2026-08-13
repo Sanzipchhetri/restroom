@@ -787,15 +787,13 @@
       const amount = (item.qty || 0) * (item.rate || 0);
       const tr = document.createElement('tr');
 
-      // Quantity cell: only "Installation" is editable for locked items —
-      // editing it scales every other locked item's quantity accordingly.
+      // Quantity cell: editable for every item. "Installation" is the
+      // special driver — changing it also rescales the other locked items.
       let qtyCell;
-      if (!item.locked) {
-        qtyCell = `<input type="number" class="num-input" value="${item.qty}" data-idx="${idx}" data-field="qty" step="0.01" min="0">`;
-      } else if (item.key === 'installation') {
+      if (item.locked && item.key === 'installation') {
         qtyCell = `<input type="number" class="num-input" value="${item.qty}" data-idx="${idx}" data-field="cubicleCount" step="1" min="1" title="Number of cubicles">`;
       } else {
-        qtyCell = `<span class="fixed-val">${item.qty}</span>`;
+        qtyCell = `<input type="number" class="num-input" value="${item.qty}" data-idx="${idx}" data-field="qty" step="0.01" min="0">`;
       }
 
       // Rate cell: fixed for locked items, editable for custom items.
