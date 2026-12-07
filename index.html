@@ -2,984 +2,595 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Restroom Cubicle Cost Calculator</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.png">
+<title>Restroom Cubicle Price Planner | Carpenters Stop</title>
 <style>
-  :root {
-    --ink: #1a1815;
-    --paper: #fafaf7;
-    --line: #d4cfc4;
-    --accent: #d3093a;
-    --accent-soft: #fce8ec;
-    --muted: #6b6660;
-    --green: #2d5a3d;
-    --green-soft: #e8f0ea;
-    --shadow: 0 2px 0 rgba(26, 24, 21, 0.04), 0 0 0 1px var(--line);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Georgia', 'Times New Roman', serif;
-    background: var(--paper);
-    color: var(--ink);
-    min-height: 100vh;
-    padding: 24px;
-    line-height: 1.5;
-  }
-
-  .app {
-    max-width: 1180px;
-    margin: 0 auto;
-  }
-
-  /* Header */
-  header {
-    border-bottom: 2px solid var(--ink);
-    padding-bottom: 18px;
-    margin-bottom: 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .logo {
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-  }
-  .brand-text { display: flex; flex-direction: column; gap: 2px; }
-  .company-name {
-    font-family: 'Georgia', serif;
-    font-size: 18px;
-    font-weight: bold;
-    color: var(--ink);
-    letter-spacing: 0.01em;
-  }
-  .company-meta {
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.05em;
-    margin-bottom: 6px;
-  }
-  h1 {
-    font-size: 22px;
-    font-weight: normal;
-    letter-spacing: -0.01em;
-    color: var(--accent);
-    margin-top: 2px;
-  }
-
-  /* Variant Toggle */
-  .variant-bar {
-    background: var(--ink);
-    color: var(--paper);
-    padding: 4px;
-    display: inline-flex;
-    margin-bottom: 24px;
-    font-family: 'Courier New', monospace;
-    font-size: 12px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-  .variant-btn {
-    background: transparent;
-    color: var(--paper);
-    border: none;
-    padding: 12px 28px;
-    cursor: pointer;
-    font: inherit;
-    letter-spacing: inherit;
-    text-transform: inherit;
-    transition: background 0.15s;
-  }
-  .variant-btn.active {
-    background: var(--accent);
-  }
-  .variant-btn:hover:not(.active) {
-    background: rgba(255,255,255,0.08);
-  }
-
-  /* Project info */
-  .project-info {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-    border: 1px solid var(--line);
-    margin-bottom: 24px;
-    background: white;
-  }
-  .info-cell {
-    padding: 12px 14px;
-    border-right: 1px solid var(--line);
-  }
-  .info-cell:last-child { border-right: none; }
-  .info-cell label {
-    display: block;
-    font-family: 'Courier New', monospace;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  .info-cell input {
-    width: 100%;
-    border: none;
-    background: transparent;
-    font-family: inherit;
-    font-size: 15px;
-    color: var(--ink);
-  }
-  .info-cell input:focus { outline: none; }
-
-  /* Layout */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 1fr 360px;
-    gap: 24px;
-    align-items: start;
-  }
-
-  /* Items table */
-  .items-section {
-    background: white;
-    border: 1px solid var(--line);
-  }
-  .section-head {
-    background: var(--ink);
-    color: var(--paper);
-    padding: 10px 16px;
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .badge {
-    background: var(--accent);
-    padding: 2px 8px;
-    font-size: 10px;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  thead th {
-    background: var(--accent-soft);
-    padding: 10px 14px;
-    text-align: left;
-    font-family: 'Courier New', monospace;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-    border-bottom: 1px solid var(--line);
-    font-weight: normal;
-  }
-  thead th:nth-child(2),
-  thead th:nth-child(3),
-  thead th:nth-child(4) { text-align: right; }
-  thead th:nth-child(5) { text-align: center; width: 40px; }
-
-  tbody tr {
-    border-bottom: 1px solid var(--line);
-  }
-  tbody tr:last-child { border-bottom: none; }
-
-  tbody td {
-    padding: 8px 14px;
-    vertical-align: middle;
-  }
-  .item-name {
-    font-size: 15px;
-  }
-  .item-name input {
-    border: none;
-    background: transparent;
-    font: inherit;
-    width: 100%;
-  }
-  .item-name input:focus { outline: none; background: var(--accent-soft); padding: 2px 6px; margin: -2px -6px; }
-
-  .num-input {
-    border: none;
-    background: transparent;
-    font: inherit;
-    text-align: right;
-    width: 100%;
-    padding: 4px 6px;
-    font-family: 'Courier New', monospace;
-    font-size: 14px;
-  }
-  .num-input:focus {
-    outline: none;
-    background: var(--accent-soft);
-  }
-  .amount-cell {
-    text-align: right;
-    font-family: 'Courier New', monospace;
-    font-size: 14px;
-    font-weight: bold;
-    color: var(--ink);
-  }
-  .remove-btn {
-    background: transparent;
-    border: 1px solid var(--line);
-    color: var(--muted);
-    width: 24px;
-    height: 24px;
-    cursor: pointer;
-    font-size: 14px;
-    line-height: 1;
-    padding: 0;
-    border-radius: 2px;
-  }
-  .remove-btn:hover {
-    background: #fee;
-    color: #c33;
-    border-color: #c33;
-  }
-
-  .row-actions {
-    padding: 12px 16px;
-    background: #faf8f4;
-    border-top: 1px solid var(--line);
-  }
-  .btn {
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    padding: 8px 14px;
-    border: 1px solid var(--ink);
-    background: transparent;
-    color: var(--ink);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .btn:hover {
-    background: var(--ink);
-    color: var(--paper);
-  }
-  .btn-primary {
-    background: var(--ink);
-    color: var(--paper);
-  }
-  .btn-primary:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .btn-ghost {
-    border-color: var(--line);
-    color: var(--muted);
-  }
-  .btn-ghost:hover {
-    background: var(--line);
-    color: var(--ink);
-  }
-
-  /* Summary */
-  .summary {
-    background: white;
-    border: 1px solid var(--line);
-    position: sticky;
-    top: 24px;
-  }
-  .summary-rows {
-    padding: 8px 0;
-  }
-  .sum-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 10px 18px;
-    font-family: 'Courier New', monospace;
-    font-size: 13px;
-  }
-  .sum-row .label {
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 11px;
-  }
-  .sum-row .value {
-    font-size: 15px;
-    font-weight: bold;
-  }
-  .sum-row.muted .value { color: var(--muted); font-weight: normal; }
-  .sum-divider {
-    height: 1px;
-    background: var(--line);
-    margin: 4px 18px;
-  }
-  .sum-margin-input {
-    width: 48px;
-    font: inherit;
-    text-align: right;
-    border: none;
-    border-bottom: 1px dashed var(--accent);
-    background: transparent;
-    padding: 0 2px;
-  }
-  .sum-margin-input:focus { outline: none; }
-  .sum-row.grand {
-    background: var(--ink);
-    color: var(--paper);
-    padding: 16px 18px;
-    margin-top: 8px;
-  }
-  .sum-row.grand .label {
-    color: rgba(250,250,247,0.7);
-  }
-  .sum-row.grand .value {
-    font-size: 22px;
-    color: var(--paper);
-  }
-  .sum-row.per-unit {
-    background: var(--accent-soft);
-    padding: 14px 18px;
-    border-top: 1px solid var(--line);
-  }
-  .sum-row.per-unit .label { color: var(--accent); }
-  .sum-row.per-unit .value { color: var(--accent); font-size: 18px; }
-
-  .vat-toggle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-top: 1px solid var(--line);
-    background: #faf8f4;
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .vat-toggle input { accent-color: var(--accent); }
-
-  /* Actions bar */
-  .actions {
-    margin-top: 20px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .actions .btn { flex: 1; min-width: 120px; }
-
-  .fixed-val {
-    text-align: right;
-    font-family: 'Courier New', monospace;
-    font-size: 14px;
-    width: 100%;
-    padding: 4px 6px;
-    color: var(--ink);
-    display: block;
-  }
-  .locked-name {
-    font-size: 15px;
-    padding: 2px 0;
-  }
-
-  /* Terms & Conditions */
-  .terms {
-    margin-top: 24px;
-    background: white;
-    border: 1px solid var(--line);
-  }
-  .terms .terms-body {
-    padding: 18px 20px;
-    font-size: 13px;
-  }
-  .terms h3 {
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 16px 0 6px;
-  }
-  .terms h3:first-child { margin-top: 0; }
-  .terms p {
-    margin: 0 0 8px;
-    color: var(--ink);
-  }
-  .terms ul {
-    margin: 0 0 8px 18px;
-    padding: 0;
-  }
-  .terms li { margin-bottom: 4px; }
-  .terms .terms-closing {
-    margin-top: 12px;
-    font-style: italic;
-    color: var(--muted);
-  }
-
-  /* Notes */
-  .notes {
-    margin-top: 24px;
-    background: white;
-    border: 1px solid var(--line);
-    padding: 16px;
-  }
-  .notes label {
-    display: block;
-    font-family: 'Courier New', monospace;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .notes textarea {
-    width: 100%;
-    border: 1px dashed var(--line);
-    background: var(--paper);
-    padding: 10px;
-    font-family: inherit;
-    font-size: 14px;
-    resize: vertical;
-    min-height: 60px;
-  }
-  .notes textarea:focus { outline: none; border-color: var(--accent); border-style: solid; }
-
-  footer {
-    margin-top: 40px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-    text-align: center;
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.1em;
-  }
-
-  /* PDF generation mode (html2canvas doesn't honor @media print) */
-  body.pdf-mode {
-    padding: 0;
-    background: white;
-    font-size: 11pt;
-    width: 210mm;
-  }
-  body.pdf-mode .app { max-width: 100%; padding: 12mm; }
-  body.pdf-mode .no-print { display: none !important; }
-  body.pdf-mode .variant-btn:not(.active) { display: none; }
-  body.pdf-mode .variant-bar { background: white; color: var(--ink); border: 1px solid var(--ink); }
-  body.pdf-mode .variant-btn.active { background: var(--ink); color: white; }
-  body.pdf-mode .main-grid { grid-template-columns: 1fr; }
-  body.pdf-mode .summary { position: static; }
-  body.pdf-mode .section-head { background: white; color: var(--ink); border-bottom: 2px solid var(--ink); }
-  body.pdf-mode thead th { background: #f5f5f5; }
-  body.pdf-mode .sum-row.grand { background: var(--accent); color: white; }
-  body.pdf-mode .sum-row.per-unit { background: var(--accent-soft); }
-  body.pdf-mode .remove-btn, body.pdf-mode .row-actions, body.pdf-mode .actions { display: none; }
-  body.pdf-mode input { border: none !important; background: transparent !important; }
-  body.pdf-mode .brand-mark { border-color: var(--accent); color: var(--accent); }
-  body.pdf-mode .logo { width: 70px; height: 70px; }
-  body.pdf-mode .company-name { font-size: 16px; }
-  body.pdf-mode h1 { font-size: 18px; }
-
-  /* Print Styles */
-  @media print {
-    body { padding: 0; background: white; font-size: 11pt; }
-    .no-print { display: none !important; }
-    .variant-bar { background: white; color: var(--ink); border: 1px solid var(--ink); }
-    .variant-btn.active { background: var(--ink); color: white; }
-    .variant-btn:not(.active) { display: none; }
-    .main-grid { grid-template-columns: 1fr; }
-    .summary { position: static; }
-    .section-head { background: white; color: var(--ink); border-bottom: 2px solid var(--ink); }
-    thead th { background: #f5f5f5; }
-    .sum-row.grand { background: var(--accent); color: white; border: none; }
-    .sum-row.grand .label { color: rgba(255,255,255,0.85); }
-    .sum-row.grand .value { color: white; }
-    .sum-row.per-unit { background: var(--accent-soft); }
-    .sum-row.per-unit .label, .sum-row.per-unit .value { color: var(--ink); }
-    .remove-btn, .row-actions, .actions { display: none; }
-    input { border: none !important; background: transparent !important; }
-    .brand-mark { border-color: var(--ink); color: var(--ink); }
-    .logo { width: 70px; height: 70px; }
-    .company-name { font-size: 16px; }
-    h1 { font-size: 18px !important; }
-  }
-
-  @media (max-width: 900px) {
-    .main-grid { grid-template-columns: 1fr; }
-    .project-info { grid-template-columns: 1fr 1fr; }
-    .info-cell:nth-child(2) { border-right: none; }
-    .info-cell:nth-child(1), .info-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
-    h1 { font-size: 18px; }
-    .company-name { font-size: 15px; }
-    .logo { width: 64px; height: 64px; }
-    body { padding: 16px; }
+  :root{
+    --brand:#cd093b; --brand-d:#a3072f; --brand-l:#fdecf0; --navy:#001052; --navy-2:#1a2a6c;
+    --ink:#1f2933; --muted:#64707d; --line:#e1e3ea; --bg:#E6E7EE; --card:#fff;
+    --ok:#1f8a4c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:gilroy,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+  header{background:#fff;border-bottom:3px solid var(--brand)}
+  .top{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:16px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--navy);line-height:1.15;text-decoration:none}
+  .logo img{width:52px;height:52px;object-fit:contain}
+  .logo small{display:block;font-size:12px;font-weight:600;color:var(--brand);letter-spacing:.6px;text-transform:uppercase}
+  .logo span.mark{width:38px;height:38px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:17px}
+  .contact{display:flex;gap:18px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+  .contact b{color:var(--navy)}
+  main{max-width:1180px;margin:auto;padding:24px 20px 40px}
+  h1{text-align:center;margin:6px 0 22px;font-size:28px;color:var(--navy)}
+  /* stepper */
+  .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:26px;list-style:none;padding:0}
+  .steps li{text-align:center;font-size:13px;color:var(--muted);position:relative;cursor:default}
+  .steps li .n{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:#fff;border:2px solid var(--line);font-weight:700}
+  .steps li.done .n{background:var(--brand);border-color:var(--brand);color:#fff;cursor:pointer}
+  .steps li.done{cursor:pointer}
+  .steps li.active .n{border-color:var(--brand);color:var(--brand)}
+  .steps li.active{color:var(--ink);font-weight:600}
+  .steps li::before{content:"";position:absolute;top:17px;left:calc(-50% + 20px);right:calc(50% + 20px);height:2px;background:var(--line)}
+  .steps li:first-child::before{display:none}
+  .steps li.done::before,.steps li.active::before{background:var(--brand)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+  .panel h2{margin:0 0 4px;text-align:center;font-size:24px;color:var(--navy)}
+  .sub{text-align:center;color:var(--muted);margin:0 0 22px}
+  /* option cards */
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .g5{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .opt{position:relative;border:2px solid var(--line);border-radius:12px;background:#fff;padding:16px;cursor:pointer;transition:.15s;text-align:left;font:inherit;color:inherit}
+  .opt:hover{border-color:#e98aa2}
+  .opt.sel{border-color:var(--brand);background:var(--brand-l)}
+  .opt .tick{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;display:none;place-items:center;font-size:14px}
+  .opt.sel .tick{display:grid}
+  .opt h3{margin:8px 0 4px;font-size:18px}
+  .opt p{margin:0;color:var(--muted);font-size:14px}
+  .opt ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+  .opt .tag{display:inline-block;font-size:12px;background:#E6E7EE;border-radius:20px;padding:2px 10px;margin-top:10px;color:var(--ink)}
+  .mat-img{height:130px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:22px;letter-spacing:.5px}
+  .sw{height:90px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+  .opt.small{padding:10px;text-align:center;font-size:14px}
+  .opt.small .tick{top:6px;right:6px}
+  .opt svg{display:block;margin:auto}
+  /* forms */
+  .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+  .fld{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}
+  .fld label{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  input,select,textarea{font:inherit;padding:9px 11px;border:1px solid #cfd5db;border-radius:8px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #f3a9bc;border-color:var(--brand)}
+  .toggle{display:flex;align-items:center;gap:10px;font-weight:600}
+  .toggle input{width:20px;height:20px;accent-color:var(--brand)}
+  .boxed{background:#f4f5f8;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+  /* customize */
+  .cust{display:grid;grid-template-columns:330px 1fr;gap:20px}
+  .side{background:var(--navy);color:#fff;border-radius:12px;padding:16px;align-self:start}
+  .side .fld label{color:#c9d1da}
+  .side h4{margin:4px 0 10px}
+  .side details{margin-top:14px}
+  .side summary{cursor:pointer;background:var(--brand);padding:9px 12px;border-radius:8px;font-weight:700}
+  .stall{background:var(--navy-2);border-radius:8px;padding:10px;margin-top:10px}
+  .stall .row{gap:8px}
+  .stall .fld{min-width:80px}
+  .stall input,.stall select{padding:6px 8px}
+  .note{font-size:13px;color:#aeb8c3;margin-top:10px}
+  .draw{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;overflow:auto}
+  .draw .cap{text-align:center;color:var(--muted);font-size:13px}
+  /* nav */
+  .nav{display:flex;justify-content:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:700;border-radius:30px;padding:12px 24px;cursor:pointer;background:#fff;color:var(--navy);border:1px solid #cfd3de}
+  .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn.pri:hover{background:var(--brand-d)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.wa{background:#1f9d55;color:#fff;border-color:#1f9d55}
+  /* summary */
+  .sum{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.4px}
+  td.r,th.r{text-align:right;white-space:nowrap}
+  tr.tot td{font-weight:800;font-size:18px;border-bottom:0;color:var(--brand-d)}
+  .spec{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin-bottom:16px}
+  .spec dt{color:var(--muted)}
+  .spec dd{margin:0;font-weight:600}
+  .bigprice{background:var(--brand-l);border:1px solid #f6c3cf;border-radius:12px;padding:16px;text-align:center;margin-bottom:16px}
+  .bigprice .v{font-size:32px;font-weight:800;color:var(--brand-d)}
+  .disclaimer{font-size:12.5px;color:var(--muted);margin-top:12px}
+  .perks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px;text-align:center;font-size:14px}
+  .perks div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .perks b{display:block;color:var(--navy)}
+  footer{background:#000;color:#c3cbd4;text-align:center;padding:16px;font-size:13px}
+  .hidden{display:none!important}
+  @media (max-width:860px){
+    .cust,.sum{grid-template-columns:1fr}
+    .steps li .t{display:none}
+    .perks{grid-template-columns:1fr 1fr}
+  }
+  @media print{
+    header .contact,.steps,.nav,.perks,.no-print,footer{display:none!important}
+    body{background:#fff}
+    .panel{border:0;padding:0}
   }
 </style>
 </head>
 <body>
-<div class="app">
-
-  <header>
-    <div class="brand">
-      <img class="logo" src="https://www.carpentersstop.com.np/web/image/website/2/logo/Carpenters%20Stop?unique=86a5cb9" alt="Carpenters Stop logo">
-      <div class="brand-text">
-        <div class="company-name">Carpenters Stop Private Limited</div>
-        <div class="company-meta">Gyaneshwor, Kathmandu, Nepal · +977 9801984543</div>
-        <h1>Restroom Cubicle Cost Calculator</h1>
-      </div>
-    </div>
-  </header>
-
-  <!-- Variant -->
-  <div class="variant-bar no-print" role="tablist">
-    <button class="variant-btn active" data-variant="compact">Compact</button>
-    <button class="variant-btn" data-variant="boilo">Boilo</button>
-  </div>
-
-  <!-- Project Info -->
-  <div class="project-info">
-    <div class="info-cell">
-      <label>Quote No.</label>
-      <input type="text" id="quoteNo" placeholder="Q-001">
-    </div>
-    <div class="info-cell">
-      <label>Customer</label>
-      <input type="text" id="customer" placeholder="Customer name">
-    </div>
-    <div class="info-cell">
-      <label>Project</label>
-      <input type="text" id="projectName" placeholder="Project / site name">
-    </div>
-    <div class="info-cell">
-      <label>Date</label>
-      <input type="date" id="quoteDate">
+<header>
+  <div class="top">
+    <a class="logo" href="https://www.carpentersstop.com.np/"><img src="logo.png" alt="Carpenters Stop logo" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mark',textContent:'CS'}))"><span>Carpenters Stop<small>Restroom Cubicles</small></span></a>
+    <div class="contact">
+      <span>📞 <b id="hdrPhone"></b></span>
+      <span>✉️ <b id="hdrEmail"></b></span>
     </div>
   </div>
+</header>
 
-  <!-- Main grid -->
-  <div class="main-grid">
+<main>
+  <h1>Restroom Cubicle Price Planner</h1>
+  <ol class="steps" id="steps"></ol>
 
-    <!-- Items -->
-    <div class="items-section">
-      <div class="section-head">
-        <span>Line Items</span>
-        <span class="badge" id="variantBadge">COMPACT</span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Qty</th>
-            <th>Rate (NPR)</th>
-            <th>Amount (NPR)</th>
-            <th class="no-print"></th>
-          </tr>
-        </thead>
-        <tbody id="itemsBody"></tbody>
-      </table>
-      <div class="row-actions no-print">
-        <button class="btn btn-ghost" id="addRowBtn">+ Add Line Item</button>
+  <!-- MATERIAL -->
+  <section class="panel step" data-step="material">
+    <h2>Select Material</h2>
+    <p class="sub">Pick the board your cubicles will be made from. All cubicles are floor mounted.</p>
+    <div class="grid g2" id="materialList"></div>
+  </section>
+
+  <!-- COLOUR (Boilo only) -->
+  <section class="panel step hidden" data-step="color">
+    <h2>Select Colour / Finish</h2>
+    <p class="sub" id="colorSub"></p>
+    <div class="grid g5" id="colorList"></div>
+  </section>
+
+  <!-- LAYOUT -->
+  <section class="panel step hidden" data-step="layout">
+    <h2>Select Layout</h2>
+    <p class="sub">Tell us how many cubicles and how they sit in the room.</p>
+    <div class="boxed">
+      <div class="row">
+        <div class="fld"><label for="roomTitle">Room title</label><input id="roomTitle" placeholder="e.g. Ground floor – Gents"></div>
+        <div class="fld" style="max-width:170px"><label for="stallCount">Number of cubicles</label><select id="stallCount"></select></div>
+        <div class="fld" style="max-width:170px"><label for="urinalCount">Urinal screens</label><select id="urinalCount"></select></div>
       </div>
     </div>
+    <div class="grid g4" id="layoutList"></div>
+  </section>
 
-    <!-- Summary -->
-    <div>
-      <div class="summary">
-        <div class="section-head">
-          <span>Summary</span>
+  <!-- CUSTOMIZE -->
+  <section class="panel step hidden" data-step="custom">
+    <h2>Customize Layout</h2>
+    <p class="sub">Standard sizes are already applied. Change them only if your room needs it.</p>
+    <div class="cust">
+      <div class="side">
+        <h4>All cubicles</h4>
+        <div class="row">
+          <div class="fld" id="depthWrap"><label for="depth">Cubicle depth (mm)</label><select id="depth"></select></div>
+          <div class="fld"><label for="height">Panel height (mm)</label><select id="height"></select></div>
         </div>
-        <div class="summary-rows">
-          <div class="sum-row muted">
-            <span class="label">No. of Cubicles</span>
-            <span class="value" id="cubicleCount">1</span>
+        <div class="row" style="margin-top:10px">
+          <div class="fld"><label for="thickness">Board thickness</label><select id="thickness"></select></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div class="fld"><label for="install">Installation</label>
+            <select id="install"><option value="1">Include installation</option><option value="0">Supply only</option></select></div>
+        </div>
+        <details>
+          <summary>Adjust individual cubicles &amp; doors ▾</summary>
+          <div id="stallEditor"></div>
+        </details>
+        <p class="note" id="custNote"></p>
+      </div>
+      <div class="draw">
+        <div id="drawing"></div>
+        <p class="cap" id="drawCap"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="panel step hidden" data-step="summary">
+    <h2>Your Estimate</h2>
+    <p class="sub" id="sumSub"></p>
+    <div class="sum">
+      <div>
+        <table id="quoteTable"></table>
+        <p class="disclaimer" id="disclaimer"></p>
+      </div>
+      <div>
+        <div class="bigprice"><div>Estimated total (incl. VAT)</div><div class="v" id="bigTotal"></div><div id="perStall" style="color:var(--muted);font-size:14px"></div></div>
+        <dl class="spec" id="specList"></dl>
+        <div class="draw" id="sumDrawing" style="margin-bottom:16px"></div>
+        <div class="boxed no-print">
+          <b>Get a confirmed quotation</b>
+          <div class="row" style="margin-top:10px">
+            <div class="fld"><label for="cName">Your name</label><input id="cName"></div>
+            <div class="fld"><label for="cPhone">Phone</label><input id="cPhone" type="tel"></div>
           </div>
-          <div class="sum-divider"></div>
-          <div class="sum-row">
-            <span class="label">Subtotal</span>
-            <span class="value" id="subtotal">0</span>
+          <div class="row" style="margin-top:10px">
+            <div class="fld"><label for="cSite">Site location</label><input id="cSite" placeholder="City / area"></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div class="fld"><label for="cNote">Notes</label><textarea id="cNote" rows="2"></textarea></div>
+          </div>
+          <div class="nav" style="margin-top:14px">
+            <button class="btn wa" id="sendWa">Send on WhatsApp</button>
+            <button class="btn" id="sendMail">Send by email</button>
+            <button class="btn" onclick="window.print()">Print / Save PDF</button>
           </div>
         </div>
-        <div class="sum-row grand">
-          <span class="label">Grand Total</span>
-          <span class="value" id="grandTotal">NPR 0</span>
-        </div>
-        <div class="sum-row per-unit">
-          <span class="label">Per Cubicle Price</span>
-          <span class="value" id="perUnit">NPR 0</span>
-        </div>
-        <div class="vat-toggle no-print">
-          <input type="checkbox" id="vatToggle">
-          <label for="vatToggle">Add 13% VAT</label>
-          <span style="margin-left:auto;" id="vatAmount"></span>
-        </div>
-      </div>
-
-      <!-- Actions -->
-      <div class="actions no-print">
-        <button class="btn btn-primary" id="downloadPdfBtn">Download PDF</button>
-        <button class="btn" onclick="window.print()">Print</button>
-        <button class="btn btn-ghost" id="resetBtn">Reset</button>
       </div>
     </div>
+  </section>
 
+  <div class="nav">
+    <button class="btn" id="btnReset">Start over</button>
+    <button class="btn" id="btnPrev">← Previous</button>
+    <button class="btn pri" id="btnNext">Next →</button>
   </div>
 
-  <!-- Terms & Conditions -->
-  <div class="terms">
-    <div class="section-head"><span>Terms &amp; Conditions</span></div>
-    <div class="terms-body">
-      <h3>1. Terms of Payment</h3>
-      <ul>
-        <li>Advance of 75% of the amount needed to be given at the time of order.</li>
-        <li>10% of the amount needed to be provided after delivery.</li>
-        <li>15% of the amount after the installation is completed.</li>
-      </ul>
-
-      <h3>2. Freight</h3>
-      <p>The above prices include the freight within Kathmandu valley; for outside the valley the cost is on the customer's scope. The material will be delivered within 45 working days after the 1st advance payment.</p>
-
-      <h3>3. Installation</h3>
-      <p>Please note that the wall surface on which the cubicle is to be installed should be at level. If there are undulations in the wall or the surface, then the costs to make it level will be additional. We may or may not be able to level the surface. The electrical as well as plumbing pipeline should be clarified beforehand; any mistake on the given instruction is on the customer's scope. The installation work will start after the 2nd payment.</p>
-
-      <h3>4. Supplies</h3>
-      <p>The client should provide safe and secure space to store the materials. Necessary supplies like water, electricity, etc. should be provided free of charge. If the installation is out of Kathmandu, the client needs to bear the transportation, food and stay of the team members.</p>
-
-      <h3>5. Other Terms and Conditions</h3>
-      <ul>
-        <li>The client should send the required purchase order in the name of Carpenters Stop Pvt. Ltd.</li>
-        <li>Need approved technical specifications: actual measurement from site.</li>
-        <li>The billing of the above product is done as material (i.e. Boilo in sq. mt. and hardware in pc.)</li>
-      </ul>
-
-      <p class="terms-closing">We hope that you will oblige us with your valuable order. Kindly get in touch in case you need further assistance.</p>
-    </div>
+  <div class="perks">
+    <div><b>Moisture proof</b>made for wet areas</div>
+    <div><b>SS 304 hardware</b>included</div>
+    <div><b>Site measurement</b>before production</div>
+    <div><b>Need help?</b><span id="perkPhone"></span></div>
   </div>
-
-  <!-- Additional Notes -->
-  <div class="notes">
-    <label>Additional Notes</label>
-    <textarea id="notes" placeholder="Any project-specific instructions, warranty notes, etc..."></textarea>
-  </div>
-
-  <footer>
-    Restroom Cubicle Cost Calculator · Rates fixed · Quantities scale with cubicle count
-  </footer>
-
-</div>
+</main>
+<footer>© <span id="yr"></span> Carpenters Stop · Prices shown are estimates and are confirmed after site measurement.</footer>
 
 <script>
-  // -------- Default rates derived from Excel base sheet ("A not") --------
-  const DEFAULT_RATES = {
+/* =====================================================================
+   CONFIG — edit prices, colours and contact details here.
+   All money in NPR. Board rates are per square foot of finished board.
+   ===================================================================== */
+const CONFIG = {
+  company: { phone: "+977 9801984543", whatsapp: "9779801984543", email: "info@carpentersstop.com.np" },
+  currency: "Rs.",
+  vatRate: 0.13,
+  materials: {
     compact: {
-      hardware: 9375,
-      'top rail': 10000,
-      'u channel': 1700,
-      'door stopper': 1600,
-      'compact panel': 33750,
-      installation: 8750,
-      'F channel': 3000
+      name: "Compact Laminate (HPL)",
+      short: "Compact",
+      blurb: "Solid high-pressure compact laminate. 100% waterproof, impact and scratch resistant – best for high-traffic public restrooms.",
+      points: ["Fully waterproof solid core", "Scratch, impact & graffiti resistant", "15+ year service life"],
+      tag: "Premium",
+      bg: "linear-gradient(135deg,#1a2a6c,#001052)",
+      thickness: { 12: 1.00, 13: 1.06 },   // mm : price multiplier
+      defaultThickness: 12,
+      ratePerSqft: 1450,                     // ← PLACEHOLDER: set your real rate
+      colors: [],                            // no colour choice – colour step is skipped
+      standardFinish: "Standard finish"
     },
     boilo: {
-      hardware: 9375,
-      'top rail': 10000,
-      'u channel': 1700,
-      'door stopper': 1600,
-      'compact panel': 17808,  // boilo panel rate
-      installation: 8750,
-      'F channel': 3000
+      name: "Boilo Board",
+      short: "Boilo",
+      blurb: "Boiling-water-resistant board with a laminated face. Economical choice for offices, schools and light-traffic restrooms.",
+      points: ["Water-resistant core, laminated both sides", "Lighter & more economical", "Wide range of wood & solid finishes"],
+      tag: "Value",
+      bg: "linear-gradient(135deg,#c08a55,#8a5a2e)",
+      thickness: { 18: 1.00, 25: 1.25 },
+      defaultThickness: 18,
+      ratePerSqft: 650,                      // ← PLACEHOLDER: set your real rate
+      colors: [
+        ["White","#f5f5f2"],["Ivory","#efe6d2"],["Ash Grey","#a9aaa7"],["Graphite","#4a4d50"],
+        ["Maple","#d8b585"],["Teak","#9a6a3d"],["Walnut","#6b4a32"],["Wenge","#3f2d22"]
+      ]
     }
-  };
+  },
+  mounting: "Floor mounted",      // the only mounting style offered
+  layouts: {
+    between:   { name: "Between walls",  desc: "Walls on both sides of the row." },
+    cornerL:   { name: "Corner – wall on left",  desc: "Side wall on the left, open end on the right." },
+    cornerR:   { name: "Corner – wall on right", desc: "Side wall on the right, open end on the left." },
+    free:      { name: "Free standing",  desc: "Back wall only, both ends open." },
+    doorsOnly: { name: "Walls already built – doors only", desc: "Cubicle walls already exist. We supply the front pilasters and doors only." }
+  },
+  sizes: {
+    stdWidth: 900, stdDoor: 600,
+    depths: [1200,1350,1500,1650,1800,2000],
+    defaultDepth: 1500,
+    heights: [1500,1650,1800,1950,2100],
+    defaultHeight: 1800,
+    floorGap: 150,                // gap under panels & doors
+    urinal: { w: 450, h: 1200 }   // urinal screen size
+  },
+  hardware: {                     // NPR, ← PLACEHOLDERS
+    doorSet: 4200,                // hinges, lock with indicator, coat hook, handle (SS 304)
+    pilasterLeg: 650,             // per adjustable SS leg
+    bracketPerPanel: 1100,        // U/L brackets & fixings per divider panel / wall joint
+    urinalBracketSet: 1200
+  },
+  installPerCubicle: 2500,        // ← PLACEHOLDER
+  installPerUrinal: 800,
+  wastage: 0.10                   // 10% cutting wastage on board area
+};
 
-  // Default quantities per 1 cubicle (from base sheet pattern)
-  const DEFAULT_QTYS = {
-    hardware: 1,
-    'top rail': 1,
-    'u channel': 1,
-    'door stopper': 2,
-    'compact panel': 1,
-    installation: 1,
-    'F channel': 1
-  };
+/* ===================================================================== */
+const S = {
+  step: 1, maxStep: 1,            // 1-based position in flow()
+  material: null, color: null, layout: null,
+  title: "", count: 3, urinals: 0,
+  depth: CONFIG.sizes.defaultDepth, height: CONFIG.sizes.defaultHeight, thickness: null,
+  install: 1,
+  stalls: []   // {w, door, swing:'in'|'out'}
+};
+const $ = id => document.getElementById(id);
+const money = n => CONFIG.currency + " " + Math.round(n).toLocaleString("en-IN");
+const STEP_NAMES = {material:"Select Material", color:"Select Colour", layout:"Select Layout", custom:"Customize Layout", summary:"Summary"};
+const hasColors = () => !!(S.material && CONFIG.materials[S.material].colors.length);
+// Steps shown depend on the material: Compact has no colour choice.
+function flow(){ return ["material", ...(S.material && !hasColors() ? [] : ["color"]), "layout", "custom", "summary"]; }
+const cur = () => flow()[S.step-1];
+const doorsOnly = () => S.layout === "doorsOnly";
+const colorName = () => hasColors() ? S.color : CONFIG.materials[S.material].standardFinish;
 
-  const ITEM_ORDER = ['hardware', 'top rail', 'u channel', 'door stopper', 'compact panel', 'installation', 'F channel'];
+/* ---------- stepper ---------- */
+function renderSteps(){
+  $("steps").style.gridTemplateColumns = `repeat(${flow().length},1fr)`;
+  $("steps").innerHTML = flow().map((key,i)=>{
+    const n=i+1, cls = n===S.step?"active":(n<=S.maxStep?"done":"");
+    return `<li class="${cls}" data-go="${n}"><div class="n">${n!==S.step&&n<=S.maxStep?"✓":n}</div><span class="t">Step ${n}<br>(${STEP_NAMES[key]})</span></li>`;
+  }).join("");
+  document.querySelectorAll("#steps li").forEach(li=>li.onclick=()=>{const n=+li.dataset.go; if(n<=S.maxStep) go(n);});
+}
+function canNext(){
+  return ({material:!!S.material, color:!!S.color, layout:!!S.layout, custom:true, summary:false})[cur()];
+}
+function go(n){
+  S.step=n; S.maxStep=Math.max(S.maxStep,n);
+  const key=cur(), last=flow().length;
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("hidden",s.dataset.step!==key));
+  renderSteps(); renderStep();
+  $("btnPrev").disabled = n===1;
+  $("btnNext").classList.toggle("hidden", n===last);
+  $("btnNext").textContent = key==="custom" ? "Show my price →" : "Next →";
+  $("btnNext").disabled = !canNext();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function refreshNext(){ $("btnNext").disabled=!canNext(); }
 
-  // -------- State --------
-  // cubicleCount is driven by the "Installation" quantity — all other
-  // locked (default) line items scale automatically with it.
-  let state = {
-    variant: 'compact',
-    items: [],
-    cubicleCount: 1,
-    vat: false
-  };
+/* ---------- generic card builder ---------- */
+function cards(container, items, selected, onPick, cls=""){
+  container.innerHTML = items.map(it=>`<button type="button" class="opt ${cls} ${it.key===selected?"sel":""}" data-k="${it.key}"><span class="tick">✓</span>${it.html}</button>`).join("");
+  container.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{onPick(b.dataset.k); container.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b)); refreshNext();});
+}
 
-  // Rates are fixed — no editing/saving of rates.
-  function getRates() {
-    return DEFAULT_RATES;
+function renderStep(){
+  const M = CONFIG.materials;
+  const key=cur();
+  if(key==="material"){
+    cards($("materialList"), Object.entries(M).map(([k,m])=>({key:k,html:
+      `<div class="mat-img" style="background:${m.bg}">${m.short.toUpperCase()}</div>
+       <h3>${m.name}</h3><p>${m.blurb}</p><ul>${m.points.map(p=>`<li>${p}</li>`).join("")}</ul>
+       <span class="tag">${m.tag} · from ${money(m.ratePerSqft)}/sq.ft</span>`})),
+      S.material, k=>{ if(S.material!==k){S.color=null; S.thickness=M[k].defaultThickness; S.maxStep=1;} S.material=k; renderSteps(); });
   }
-
-  // Items whose quantity is NOT tied to the cubicle count — they stay fixed
-  // regardless of how the Installation quantity changes.
-  const QTY_SCALING_EXCLUDED = ['compact panel'];
-
-  // -------- Initialise --------
-  function initItems() {
-    const rates = getRates()[state.variant];
-    state.items = ITEM_ORDER.map(name => ({
-      name: (name === 'compact panel')
-              ? (state.variant === 'compact' ? 'Compact Panel' : 'Boilo Panel')
-              : capitalise(name),
-      key: name,
-      baseQty: DEFAULT_QTYS[name] || 1,
-      qty: DEFAULT_QTYS[name] || 1,
-      rate: rates[name] || 0,
-      locked: true,
-      scales: !QTY_SCALING_EXCLUDED.includes(name)
-    }));
+  if(key==="color"){
+    const m=M[S.material]; $("colorSub").textContent = m.name;
+    cards($("colorList"), m.colors.map(([n,c])=>({key:n,html:`<div class="sw" style="background:${c}"></div><div style="margin-top:8px">${n}</div>`})),
+      S.color, k=>S.color=k, "small");
   }
-
-  // Recompute quantities for all locked, scaling items from the current cubicle count
-  function recalcQtysFromCubicleCount() {
-    state.items.forEach(item => {
-      if (item.locked && item.scales) {
-        item.qty = (item.baseQty || 1) * state.cubicleCount;
-      }
-    });
+  if(key==="layout"){
+    $("roomTitle").value=S.title; $("stallCount").value=S.count; $("urinalCount").value=S.urinals;
+    renderLayouts();
   }
+  if(key==="custom"){ syncStalls(); renderCustomize(); }
+  if(key==="summary"){ renderSummary(); }
+}
 
-  function capitalise(s) {
-    return s.replace(/\b\w/g, c => c.toUpperCase());
-  }
+function renderLayouts(){
+  cards($("layoutList"), Object.entries(CONFIG.layouts).map(([k,l])=>({key:k,html:
+    `${layoutIcon(k)}<h3 style="font-size:16px">${l.name}</h3><p>${l.desc}</p>`})), S.layout, k=>S.layout=k);
+}
 
-  // -------- Number formatting (Indian/Nepali grouping) --------
-  function fmt(n) {
-    if (isNaN(n) || n === null) return '0';
-    const rounded = Math.round(n * 100) / 100;
-    // Indian/Nepali numbering: lakhs/crores
-    const parts = rounded.toFixed(2).split('.');
-    let intPart = parts[0];
-    const decPart = parts[1];
-    // Last 3 digits, then groups of 2
-    let lastThree = intPart.slice(-3);
-    const rest = intPart.slice(0, -3);
-    if (rest) lastThree = ',' + lastThree;
-    intPart = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + lastThree;
-    return decPart === '00' ? intPart : intPart + '.' + decPart;
-  }
+/* ---------- icons ---------- */
+function layoutIcon(k){
+  const wallL=k==="between"||k==="cornerL"||k==="doorsOnly", wallR=k==="between"||k==="cornerR"||k==="doorsOnly";
+  let s=`<rect x="10" y="10" width="140" height="6" fill="#999"/>`;
+  if(wallL) s+=`<rect x="10" y="10" width="6" height="70" fill="#999"/>`;
+  if(wallR) s+=`<rect x="144" y="10" width="6" height="70" fill="#999"/>`;
+  [59,102].forEach(x=>s+=`<rect x="${x-(k==="doorsOnly"?3:2)}" y="16" width="${k==="doorsOnly"?6:4}" height="54" fill="${k==="doorsOnly"?"#999":"#cd093b"}"/>`);
+  if(!wallL) s+=`<rect x="14" y="16" width="4" height="54" fill="#cd093b"/>`;
+  if(!wallR) s+=`<rect x="142" y="16" width="4" height="54" fill="#cd093b"/>`;
+  s+=`<rect x="16" y="68" width="128" height="4" fill="#cd093b"/>`;
+  [37,80,123].forEach(c=>s+=`<rect x="${c-12}" y="67" width="24" height="6" fill="#fff"/><line x1="${c-12}" y1="70" x2="${c+6}" y2="54" stroke="#cd093b" stroke-width="2"/>`);
+  return `<svg width="160" height="86" viewBox="0 0 160 86">${s}</svg>`;
+}
 
-  // -------- Render items table --------
-  function renderItems() {
-    const tbody = document.getElementById('itemsBody');
-    tbody.innerHTML = '';
-    state.items.forEach((item, idx) => {
-      const amount = (item.qty || 0) * (item.rate || 0);
-      const tr = document.createElement('tr');
+/* ---------- stalls ---------- */
+function syncStalls(){
+  const Z=CONFIG.sizes, old=S.stalls, arr=[];
+  for(let i=0;i<S.count;i++) arr.push(old[i] || {w:Z.stdWidth, door:Z.stdDoor, swing:"in"});
+  S.stalls=arr;
+}
 
-      // Quantity cell: editable for every item. "Installation" is the
-      // special driver — changing it also rescales the other locked items.
-      let qtyCell;
-      if (item.locked && item.key === 'installation') {
-        qtyCell = `<input type="number" class="num-input" value="${item.qty}" data-idx="${idx}" data-field="cubicleCount" step="1" min="1" title="Number of cubicles">`;
-      } else {
-        qtyCell = `<input type="number" class="num-input" value="${item.qty}" data-idx="${idx}" data-field="qty" step="0.01" min="0">`;
-      }
-
-      // Rate cell: fixed for locked items, editable for custom items.
-      const rateCell = item.locked
-        ? `<span class="fixed-val">${fmt(item.rate)}</span>`
-        : `<input type="number" class="num-input" value="${item.rate}" data-idx="${idx}" data-field="rate" step="0.01" min="0">`;
-
-      tr.innerHTML = `
-        <td class="item-name">
-          <input type="text" value="${escapeHtml(item.name)}" data-idx="${idx}" data-field="name">
-        </td>
-        <td>${qtyCell}</td>
-        <td>${rateCell}</td>
-        <td class="amount-cell">${fmt(amount)}</td>
-        <td class="no-print">
-          <button class="remove-btn" data-remove="${idx}" title="Remove">×</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-    bindItemInputs();
-    updateSummary();
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({
-      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    }[c]));
-  }
-
-  function bindItemInputs() {
-    document.querySelectorAll('#itemsBody input').forEach(inp => {
-      inp.addEventListener('input', e => {
-        const idx = +e.target.dataset.idx;
-        const field = e.target.dataset.field;
-
-        if (field === 'cubicleCount') {
-          const newCount = Math.max(1, parseFloat(e.target.value) || 1);
-          state.cubicleCount = newCount;
-          recalcQtysFromCubicleCount();
-          renderItems(); // quantities changed across multiple rows, re-render all
-          return;
-        }
-
-        const val = field === 'name' ? e.target.value : parseFloat(e.target.value) || 0;
-        state.items[idx][field] = val;
-        // Only re-render the affected amount cell + summary
-        const row = e.target.closest('tr');
-        const amountCell = row.querySelector('.amount-cell');
-        amountCell.textContent = fmt((state.items[idx].qty || 0) * (state.items[idx].rate || 0));
-        updateSummary();
-      });
-    });
-    document.querySelectorAll('.remove-btn').forEach(btn => {
-      btn.addEventListener('click', e => {
-        const idx = +e.target.dataset.remove;
-        state.items.splice(idx, 1);
-        renderItems();
-      });
-    });
-  }
-
-  // -------- Summary calculations --------
-  function updateSummary() {
-    const subtotal = state.items.reduce((s, it) => s + (it.qty || 0) * (it.rate || 0), 0);
-    const cubicles = Math.max(1, state.cubicleCount || 1);
-    let grandTotal = subtotal;
-    let vatAmt = 0;
-    if (state.vat) {
-      vatAmt = grandTotal * 0.13;
-      grandTotal += vatAmt;
-    }
-    const perUnit = cubicles > 0 ? grandTotal / cubicles : grandTotal;
-
-    document.getElementById('cubicleCount').textContent = cubicles;
-    document.getElementById('subtotal').textContent = fmt(subtotal);
-    document.getElementById('grandTotal').textContent = 'NPR ' + fmt(grandTotal);
-    document.getElementById('perUnit').textContent = 'NPR ' + fmt(perUnit);
-    document.getElementById('vatAmount').textContent = state.vat ? '+ NPR ' + fmt(vatAmt) : '';
-  }
-
-  // -------- Variant switch --------
-  function setVariant(v) {
-    state.variant = v;
-    document.querySelectorAll('.variant-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.variant === v);
-    });
-    document.getElementById('variantBadge').textContent = v.toUpperCase();
-    // Update the panel's fixed rate + label only — quantities are untouched
-    const rates = getRates()[v];
-    state.items.forEach(item => {
-      if (item.key === 'compact panel') {
-        item.rate = rates['compact panel'];
-        item.name = v === 'compact' ? 'Compact Panel' : 'Boilo Panel';
-      }
-    });
-    renderItems();
-  }
-
-  // -------- Add custom line item --------
-  // Custom items are not tied to the cubicle count and keep editable qty/rate.
-  function addItem() {
-    state.items.push({
-      name: 'Custom Item',
-      key: null,
-      qty: 1,
-      rate: 0,
-      locked: false
-    });
-    renderItems();
-  }
-
-  // -------- Reset --------
-  function resetAll() {
-    if (!confirm('Reset all values to defaults? Custom items will be removed.')) return;
-    state.cubicleCount = 1;
-    state.vat = false;
-    initItems();
-    document.getElementById('vatToggle').checked = false;
-    renderItems();
-  }
-
-  // -------- PDF Download --------
-  function buildFilename() {
-    const quoteNo = (document.getElementById('quoteNo').value || '').trim().replace(/[^a-zA-Z0-9-_]/g, '_');
-    const customer = (document.getElementById('customer').value || '').trim().replace(/[^a-zA-Z0-9-_]/g, '_');
-    const date = document.getElementById('quoteDate').value || new Date().toISOString().slice(0, 10);
-    const parts = ['Quote'];
-    if (quoteNo) parts.push(quoteNo);
-    if (customer) parts.push(customer);
-    parts.push(date);
-    return parts.join('_') + '.pdf';
-  }
-
-  function downloadPDF() {
-    if (typeof html2pdf === 'undefined') {
-      alert('PDF library failed to load. Check your internet connection on first use, then this works offline.');
-      return;
-    }
-    const btn = document.getElementById('downloadPdfBtn');
-    const orig = btn.textContent;
-    btn.textContent = 'Generating…';
-    btn.disabled = true;
-
-    // Switch to PDF rendering mode (mirrors print styles for html2canvas)
-    document.body.classList.add('pdf-mode');
-
-    const element = document.querySelector('.app');
-    const opt = {
-      margin: 0,
-      filename: buildFilename(),
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-    };
-
-    html2pdf().set(opt).from(element).save().then(() => {
-      document.body.classList.remove('pdf-mode');
-      btn.textContent = orig;
-      btn.disabled = false;
-    }).catch(err => {
-      console.error(err);
-      document.body.classList.remove('pdf-mode');
-      btn.textContent = orig;
-      btn.disabled = false;
-      alert('PDF generation failed. Try the Print button and "Save as PDF" in your browser.');
-    });
-  }
-
-  // -------- Wire up --------
-  document.querySelectorAll('.variant-btn').forEach(b => {
-    b.addEventListener('click', () => setVariant(b.dataset.variant));
+function renderCustomize(){
+  const Z=CONFIG.sizes, m=CONFIG.materials[S.material];
+  $("depth").innerHTML = Z.depths.map(d=>`<option ${d===S.depth?"selected":""}>${d}</option>`).join("");
+  $("height").innerHTML = Z.heights.map(d=>`<option ${d===S.height?"selected":""}>${d}</option>`).join("");
+  $("thickness").innerHTML = Object.keys(m.thickness).map(t=>`<option value="${t}" ${+t===+S.thickness?"selected":""}>${t} mm</option>`).join("");
+  $("install").value=S.install;
+  $("depthWrap").classList.toggle("hidden", doorsOnly());
+  $("custNote").textContent = doorsOnly()
+    ? "Doors only: enter each cubicle's clear opening between your existing walls as its width. Height is the door / pilaster panel height."
+    : "Widths are centre-to-centre of panels. Depth is measured from back wall to front face.";
+  $("stallEditor").innerHTML = S.stalls.map((s,i)=>`
+    <div class="stall"><b>Cubicle ${i+1}</b>
+      <div class="row" style="margin-top:6px">
+        <div class="fld"><label>Width</label><input type="number" min="700" max="2200" step="10" value="${s.w}" data-i="${i}" data-f="w"></div>
+        <div class="fld"><label>Door</label><input type="number" min="500" max="1000" step="10" value="${s.door}" data-i="${i}" data-f="door"></div>
+        <div class="fld"><label>Swing</label><select data-i="${i}" data-f="swing"><option value="in" ${s.swing==="in"?"selected":""}>In</option><option value="out" ${s.swing==="out"?"selected":""}>Out</option></select></div>
+      </div></div>`).join("");
+  $("stallEditor").querySelectorAll("[data-f]").forEach(el=>el.onchange=()=>{
+    const s=S.stalls[+el.dataset.i], f=el.dataset.f;
+    s[f] = f==="swing"? el.value : Math.max(+el.min, Math.min(+el.max, +el.value||0));
+    if(s.door > s.w-150) s.door = s.w-150;
+    renderCustomize();
   });
-  document.getElementById('addRowBtn').addEventListener('click', addItem);
-  document.getElementById('resetBtn').addEventListener('click', resetAll);
-  document.getElementById('downloadPdfBtn').addEventListener('click', downloadPDF);
-  document.getElementById('vatToggle').addEventListener('change', e => {
-    state.vat = e.target.checked;
-    updateSummary();
-  });
+  drawPlan($("drawing"));
+}
+["depth","height","thickness","install"].forEach(id=>$(id).addEventListener("change",e=>{
+  S[id] = +e.target.value;
+  renderCustomize();
+}));
 
-  // -------- Init --------
-  document.getElementById('quoteDate').valueAsDate = new Date();
-  initItems();
-  renderItems();
+/* ---------- plan drawing (top view) ---------- */
+function drawPlan(target){
+  const st=S.stalls, D=S.depth, total=st.reduce((a,s)=>a+s.w,0);
+  const U=S.urinals, uGap=600, uW=U? (U*700+300):0;
+  const k = 640/(total+uW+(U?uGap:0)), pad=60;
+  const W=(total+uW+(U?uGap:0))*k+pad*2, H=D*k+pad*2+80;
+  const L=S.layout, wallL=L==="between"||L==="cornerL"||L==="doorsOnly", wallR=L==="between"||L==="cornerR"||L==="doorsOnly";
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:440px" font-family="system-ui" font-size="12">`;
+  s+=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a7bd5"/></marker></defs>`;
+  const y0=pad, yF=pad+D*k;
+  s+=`<rect x="${pad-10}" y="${y0-10}" width="${W-2*pad+20}" height="10" fill="#9aa3ad"/>`;
+  s+=`<text x="${pad}" y="${y0-16}" font-weight="700" fill="#555">${(S.title||"ROOM").toUpperCase()}</text>`;
+  if(wallL) s+=`<rect x="${pad-10}" y="${y0-10}" width="10" height="${D*k+40}" fill="#9aa3ad"/>`;
+  const xEnd=pad+total*k;
+  if(wallR) s+=`<rect x="${xEnd}" y="${y0-10}" width="10" height="${D*k+40}" fill="#9aa3ad"/>`;
+  let x=pad;
+  const col="#cd093b";
+  // panels
+  const edges=[pad]; st.forEach(t=>{x+=t.w*k; edges.push(x);});
+  edges.forEach((ex,i)=>{
+    const isWall=(i===0&&wallL)||(i===edges.length-1&&wallR);
+    if(isWall) return;
+    if(doorsOnly()) s+=`<rect x="${ex-5}" y="${y0}" width="10" height="${D*k}" fill="#9aa3ad"/>`;   // existing wall
+    else s+=`<rect x="${ex-2}" y="${y0}" width="4" height="${D*k}" fill="${col}"/>`;
+  });
+  st.forEach((t,i)=>{
+    const xa=edges[i], xb=edges[i+1], cx=(xa+xb)/2, dw=t.door*k;
+    // toilet
+    s+=`<ellipse cx="${cx}" cy="${y0+34}" rx="15" ry="20" fill="#fff" stroke="#888"/><rect x="${cx-17}" y="${y0}" width="34" height="12" rx="3" fill="#fff" stroke="#888"/>`;
+    s+=`<circle cx="${cx}" cy="${y0+34}" r="11" fill="${col}"/><text x="${cx}" y="${y0+38}" fill="#fff" text-anchor="middle" font-weight="700">${i+1}</text>`;
+    // front: pilasters + door opening
+    const ds = cx-dw/2;
+    s+=`<rect x="${xa}" y="${yF-2}" width="${ds-xa}" height="5" fill="${col}"/><rect x="${ds+dw}" y="${yF-2}" width="${xb-ds-dw}" height="5" fill="${col}"/>`;
+    // door leaf + swing
+    const dir = t.swing==="in"?-1:1, hx=ds, ang=Math.PI/3;
+    const ex=hx+dw*Math.cos(ang), ey=yF+dir*dw*Math.sin(ang);
+    s+=`<line x1="${hx}" y1="${yF}" x2="${ex}" y2="${ey}" stroke="#555" stroke-width="3"/>`;
+    s+=`<path d="M${hx+dw} ${yF} A${dw} ${dw} 0 0 ${dir<0?0:1} ${ex} ${ey}" fill="none" stroke="#999" stroke-dasharray="3 3"/>`;
+    s+=`<text x="${ds+dw/2}" y="${yF+(dir<0?16:-8)+(dir>0?0:0)}" text-anchor="middle" fill="#777" font-size="10">${t.door}</text>`;
+    // width dim
+    s+=`<line x1="${xa+3}" y1="${y0+70}" x2="${xb-3}" y2="${y0+70}" stroke="#3a7bd5" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+    s+=`<text x="${cx}" y="${y0+64}" text-anchor="middle" fill="#3a7bd5">${t.w} mm</text>`;
+  });
+  // urinals
+  if(U){
+    let ux = xEnd + uGap*k + 150*k;
+    for(let j=0;j<U;j++){
+      const cx = ux + j*700*k;
+      s+=`<rect x="${cx-12}" y="${y0}" width="24" height="18" rx="8" fill="#fff" stroke="#888"/>`;
+      s+=`<rect x="${cx+350*k-2}" y="${y0}" width="4" height="${CONFIG.sizes.urinal.w*k}" fill="${col}"/>`;
+    }
+    s+=`<text x="${ux + (U-1)*350*k}" y="${y0+CONFIG.sizes.urinal.w*k+18}" text-anchor="middle" fill="#777">${U} urinal screen${U>1?"s":""}</text>`;
+  }
+  // overall width & depth
+  s+=`<line x1="${pad}" y1="${yF+50}" x2="${xEnd}" y2="${yF+50}" stroke="#3a7bd5" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+  s+=`<text x="${(pad+xEnd)/2}" y="${yF+68}" text-anchor="middle" fill="#3a7bd5">${total} mm overall</text>`;
+  if(doorsOnly()){
+    s+=`<text x="${xEnd}" y="${y0-16}" text-anchor="end" fill="#7a828c" font-size="11">Grey = your existing walls · Red = new front &amp; doors</text>`;
+  } else {
+    s+=`<line x1="${pad-28}" y1="${y0}" x2="${pad-28}" y2="${yF}" stroke="#3a7bd5" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+    s+=`<text transform="translate(${pad-34} ${(y0+yF)/2}) rotate(-90)" text-anchor="middle" fill="#3a7bd5">Depth ${D} mm</text>`;
+  }
+  s+=`</svg>`;
+  target.innerHTML=s;
+  $("drawCap").textContent = `${CONFIG.layouts[S.layout].name} · ${S.count} cubicle${S.count>1?"s":""}${S.urinals?` + ${S.urinals} urinal screen${S.urinals>1?"s":""}`:""}`;
+}
+
+/* ---------- pricing ---------- */
+function calc(){
+  const m=CONFIG.materials[S.material], Z=CONFIG.sizes, H=CONFIG.hardware;
+  const toSqft = mm2 => mm2/1e6*10.7639;
+  const L=S.layout, wallL=L==="between"||L==="cornerL", wallR=L==="between"||L==="cornerR";
+  const n=S.count, total=S.stalls.reduce((a,s)=>a+s.w,0);
+  const panelH = S.height;                 // divider/door height
+  const pilH   = S.height + Z.floorGap;    // pilaster height (reaches floor)
+  const dividers = doorsOnly() ? 0 : (n+1) - (wallL?1:0) - (wallR?1:0);
+  const divArea  = dividers * S.depth * panelH;
+  const doorArea = S.stalls.reduce((a,s)=>a + s.door*panelH, 0);
+  const pilArea  = S.stalls.reduce((a,s)=>a + (s.w - s.door)*pilH, 0);
+  const urArea   = S.urinals * Z.urinal.w * Z.urinal.h;
+  const rate = m.ratePerSqft * (m.thickness[S.thickness]||1);
+  const waste = 1+CONFIG.wastage;
+  const lines=[];
+  const add=(item,qty,amount)=>lines.push({item,qty,amount});
+  const divSq=toSqft(divArea)*waste, doorSq=toSqft(doorArea)*waste, pilSq=toSqft(pilArea)*waste, urSq=toSqft(urArea)*waste;
+  if(dividers) add(`Divider panels (${S.depth}×${panelH} mm)`, `${dividers} pcs · ${divSq.toFixed(1)} sq.ft`, divSq*rate);
+  add(`Front pilasters`, `${pilSq.toFixed(1)} sq.ft`, pilSq*rate);
+  add(`Doors`, `${n} pcs · ${doorSq.toFixed(1)} sq.ft`, doorSq*rate);
+  if(S.urinals) add(`Urinal screens (${Z.urinal.w}×${Z.urinal.h} mm)`, `${S.urinals} pcs · ${urSq.toFixed(1)} sq.ft`, urSq*rate);
+  const pilasterCount = n*2; // two pilaster pieces per cubicle front
+  add(`Door hardware set – SS 304 (hinges, lock & indicator, hook, handle)`, `${n} sets`, n*H.doorSet);
+  add(`Adjustable SS legs (floor mounted)`, `${pilasterCount} pcs`, pilasterCount*H.pilasterLeg);
+  const fixSets = doorsOnly() ? n+1 : dividers+n;   // doors only: pilaster-to-wall fixings
+  add(doorsOnly() ? `Wall fixing brackets` : `Panel brackets & fixings`, `${fixSets} sets`, fixSets*H.bracketPerPanel);
+  if(S.urinals) add(`Urinal screen brackets`, `${S.urinals} sets`, S.urinals*H.urinalBracketSet);
+  if(S.install) add(`Installation`, `${n} cubicle${n>1?"s":""}${S.urinals?` + ${S.urinals} screen${S.urinals>1?"s":""}`:""}`, n*CONFIG.installPerCubicle + S.urinals*CONFIG.installPerUrinal);
+  const sub = lines.reduce((a,l)=>a+l.amount,0), vat=sub*CONFIG.vatRate;
+  return {lines, sub, vat, total:sub+vat, totalWidth:total, panelH};
+}
+
+function renderSummary(){
+  const m=CONFIG.materials[S.material], q=calc();
+  $("sumSub").textContent = (S.title? S.title+" · ":"") + `${S.count} cubicle${S.count>1?"s":""} in ${m.short}`;
+  $("quoteTable").innerHTML = `<tr><th>Item</th><th>Qty</th><th class="r">Amount</th></tr>` +
+    q.lines.map(l=>`<tr><td>${l.item}</td><td>${l.qty}</td><td class="r">${money(l.amount)}</td></tr>`).join("") +
+    `<tr><td colspan="2"><b>Subtotal</b></td><td class="r"><b>${money(q.sub)}</b></td></tr>
+     <tr><td colspan="2">VAT ${Math.round(CONFIG.vatRate*100)}%</td><td class="r">${money(q.vat)}</td></tr>
+     <tr class="tot"><td colspan="2">Total</td><td class="r">${money(q.total)}</td></tr>`;
+  $("bigTotal").textContent = money(q.total);
+  $("perStall").textContent = `≈ ${money(q.total/S.count)} per cubicle`;
+  const spec = [
+    ["Material", `${m.name}, ${S.thickness} mm`], ["Colour", colorName()], ["Mounting", CONFIG.mounting],
+    ["Layout", CONFIG.layouts[S.layout].name], ["Cubicles", S.count],
+    ["Urinal screens", S.urinals||"None"], ["Overall width", `${q.totalWidth} mm`],
+    doorsOnly() ? ["Door height", `${q.panelH} mm`] : ["Depth × height", `${S.depth} × ${q.panelH} mm`],
+    ["Installation", S.install?"Included":"Supply only"]
+  ];
+  $("specList").innerHTML = spec.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
+  drawPlan($("sumDrawing"));
+  $("disclaimer").textContent = `Includes ${Math.round(CONFIG.wastage*100)}% cutting allowance. This is an estimate based on standard sizes; the final price is confirmed after our team measures your site. Transport outside the valley may be charged separately.`;
+}
+
+function quoteText(){
+  const m=CONFIG.materials[S.material], q=calc();
+  return [
+    `Cubicle quotation request – Carpenters Stop`,
+    `Name: ${$("cName").value}`, `Phone: ${$("cPhone").value}`, `Site: ${$("cSite").value}`,
+    ``,
+    `Room: ${S.title||"-"}`, `Material: ${m.name} ${S.thickness}mm, ${colorName()}`,
+    `Mounting: ${CONFIG.mounting}`, `Layout: ${CONFIG.layouts[S.layout].name}`,
+    `Cubicles: ${S.count} | Urinal screens: ${S.urinals}`,
+    `Widths: ${S.stalls.map(s=>s.w).join(" / ")} mm |${doorsOnly()?"":` Depth ${S.depth} mm |`} Height ${q.panelH} mm`,
+    `Installation: ${S.install?"Yes":"No"}`,
+    `Estimated total: ${money(q.total)} (incl. VAT)`,
+    $("cNote").value?`Notes: ${$("cNote").value}`:""
+  ].join("\n");
+}
+$("sendWa").onclick=()=>window.open(`https://wa.me/${CONFIG.company.whatsapp}?text=${encodeURIComponent(quoteText())}`,"_blank");
+$("sendMail").onclick=()=>location.href=`mailto:${CONFIG.company.email}?subject=${encodeURIComponent("Cubicle quotation request")}&body=${encodeURIComponent(quoteText())}`;
+
+/* ---------- layout step inputs ---------- */
+$("stallCount").innerHTML = Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join("");
+$("urinalCount").innerHTML = Array.from({length:11},(_,i)=>`<option>${i}</option>`).join("");
+$("roomTitle").oninput=e=>S.title=e.target.value;
+$("stallCount").onchange=e=>S.count=+e.target.value;
+$("urinalCount").onchange=e=>S.urinals=+e.target.value;
+
+/* ---------- nav ---------- */
+$("btnNext").onclick=()=>{ if(canNext()) go(S.step+1); };
+$("btnPrev").onclick=()=>{ if(S.step>1) go(S.step-1); };
+$("btnReset").onclick=()=>{ if(confirm("Start over? Your selections will be cleared.")) location.reload(); };
+
+$("hdrPhone").textContent=CONFIG.company.phone; $("hdrEmail").textContent=CONFIG.company.email;
+$("perkPhone").textContent=CONFIG.company.phone; $("yr").textContent=new Date().getFullYear();
+go(1);
 </script>
 </body>
 </html>
