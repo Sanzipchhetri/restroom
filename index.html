@@ -403,7 +403,6 @@ function grain({tones, dark, light, strength, seed, cross}){
 const CONFIG = {
   company: { phone: "+977 9801984543", whatsapp: "9779801984543", email: "info@carpentersstop.com.np" },
   currency: "Rs.",
-  vatRate: 0.07,                  // added into every amount on the quotation; not shown separately
   materials: {
     compact: {
       name: "Compact Laminate (HPL)",
@@ -463,7 +462,7 @@ const CONFIG = {
     defaultHeight: 1800,
     urinal: { w: 450, h: 900 }    // standard urinal screen, mm
   },
-  // Hardware types, offered for both materials. Prices in NPR without VAT.
+  // Hardware types, offered for both materials. Prices in NPR.
   //   doorSet = hinges, lock with indicator, coat hook, handle (per door)     leg = per adjustable leg (see legsPerCubicle)
   //   channelSet = 2 U channels + 2 door channels, per cubicle                topRail = per full length (see topRailLength)
   //   fChannel = per open end of the row (corner / free standing)
@@ -479,7 +478,7 @@ const CONFIG = {
   // Walls already built, doors only: these replace all the hardware above. Both are per door.
   doorOnly: { name: "SS D-Pole", hardwareSet: 8500, dPoleSet: 11250 },   // dPoleSet = 2 pcs
   legsPerCubicle: 1,
-  topRailLength: 3000,            // mm; a part length is charged as a full one
+  topRailLength: 3000,            // mm; a part length used 50% or less is charged at half price, more than 50% in full
   installPerCubicle: 7000,
   urinalScreen: 7500,             // per urinal screen, fixed price: board, hardware and installation all included
 
@@ -881,7 +880,7 @@ function cutSheetsNow(widths, sheetW, halfSheet){
 function calc(){
   const m=CONFIG.materials[S.material], Z=CONFIG.sizes, H=CONFIG.hardware[S.hardware], D=CONFIG.doorOnly;
   const items=new Map();                                   // item name -> {unit, q, amount}
-  const add=(item,unit,q,price)=>{ if(!q) return; const it=items.get(item)||{unit,q:0,amount:0}; it.q+=q; it.amount+=q*price; items.set(item,it); };
+  const add=(item,unit,q,price,halves=0)=>{ if(!q) return; const it=items.get(item)||{unit,q:0,halves:0,amount:0}; it.q+=q; it.halves+=halves; it.amount+=(q-halves/2)*price; items.set(item,it); };
   const pieces=[]; let dividers=0, doors=0, urinals=0, fronts=0, cubicles=0, onlyDoors=0;
   S.rows.forEach(r=>{
     const st=r.stalls, n=r.count, U=r.urinals, only=doorsOnly(r), L=r.layout;
@@ -899,11 +898,12 @@ function calc(){
       add(`D-pole door stopper (2 pcs per set)`, "set", n, D.dPoleSet);
     } else {
       cubicles+=n;
-      const width=st.reduce((a,s)=>a+s.w,0), rails=Math.ceil(width/CONFIG.topRailLength);   // part lengths are charged in full, per row
+      const width=st.reduce((a,s)=>a+s.w,0), RL=CONFIG.topRailLength, full=Math.floor(width/RL+1e-9), rest=width-full*RL;   // per row
+      const rails=full+(rest>0.5?1:0), railHalf=rest>0.5 && rest<=RL/2+1e-9 ? 1 : 0;   // last length: used 50% or less → half price, more → full price
       add(`Door hardware set – ${H.fittings} (hinges, lock & indicator, hook, handle)`, "set", n, H.doorSet);
       add(`Adjustable legs – ${H.fittings} (floor mounted)`, "pc", n*CONFIG.legsPerCubicle, H.leg);
       add(`Channel set – ${H.rails} (2 U channels + 2 door channels)`, "set", n, H.channelSet);
-      add(`Top rail – ${H.rails} (${CONFIG.topRailLength} mm lengths)`, "length", rails, H.topRail);
+      add(`Top rail – ${H.rails} (${CONFIG.topRailLength} mm lengths)`, "length", rails, H.topRail, railHalf);
       add(`F-channel for open end – ${H.rails}`, "pc", openEnds, H.fChannel);
     }
   });
@@ -913,11 +913,11 @@ function calc(){
   const parts=[dividers&&pl(dividers,"divider panel"), fronts&&"front pilasters", pl(doors,"door")].filter(Boolean).join(", ");
   const lines=[{item:`${m.short} board ${S.thickness} mm, full ${F.h}×${F.w} ft sheets (${parts})`,
     qty:`${pl(sheets,"sheet")}${halves?` (${halves} at half price)`:""} · ${sqft} sq.ft`, amount:sqft*m.ratePerSqft*m.thickness[S.thickness]}];
-  items.forEach((it,item)=>lines.push({item, qty:pl(it.q,it.unit), amount:it.amount}));
+  items.forEach((it,item)=>lines.push({item, qty:pl(it.q,it.unit)+(it.halves?` (${it.halves} at half price)`:""), amount:it.amount}));
   if(urinals) lines.push({item:`Urinal screens ${Z.urinal.w}×${Z.urinal.h} mm (board, hardware & installation included)`, qty:pl(urinals,"pc"), amount:urinals*CONFIG.urinalScreen, urinal:true});
   if(S.install) lines.push({item:`Installation`, qty:[cubicles&&pl(cubicles,"cubicle"), onlyDoors&&pl(onlyDoors,"door")].filter(Boolean).join(" + "),
     amount:(cubicles+onlyDoors)*CONFIG.installPerCubicle});
-  lines.forEach(l=>l.amount=Math.round(l.amount*(1+CONFIG.vatRate)));   // VAT is included in each amount, not listed; whole rupees so the lines add up to the total
+  lines.forEach(l=>l.amount=Math.round(l.amount));   // whole rupees, so the lines add up to the total
   return {lines, total:lines.reduce((a,l)=>a+l.amount,0), doors, panelH:S.height};
 }
 
