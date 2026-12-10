@@ -309,17 +309,12 @@
     </div>
   </section>
 
-  <!-- SUMMARY / QUOTATION -->
-  <section class="panel step hidden" data-step="summary">
-    <h2>Quotation</h2>
-    <div class="qhead">
-      <div><span>Quotation No.</span><b id="qNo"></b></div>
-      <div><span>Date</span><b id="qDate"></b></div>
-      <div><span>Prepared by</span><b id="qBy">–</b></div>
-    </div>
-    <div class="boxed no-print">
-      <b>Customer details</b>
-      <div class="row" style="margin-top:10px">
+  <!-- CUSTOMER DETAILS -->
+  <section class="panel step hidden" data-step="customer">
+    <h2>Customer Details</h2>
+    <p class="sub" style="margin-top:-4px">Enter who this quotation is for. Name and phone are required. When you continue, the quotation is made and saved to Google Drive.</p>
+    <div class="boxed">
+      <div class="row">
         <div class="fld"><label for="cName">Customer name <span class="req">*</span></label><input id="cName" autocomplete="off"></div>
         <div class="fld"><label for="cCompany">Company / organisation</label><input id="cCompany" autocomplete="off"></div>
       </div>
@@ -334,6 +329,16 @@
       <div class="row" style="margin-top:10px">
         <div class="fld"><label for="cNote">Notes for the customer</label><textarea id="cNote" rows="2"></textarea></div>
       </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY / QUOTATION -->
+  <section class="panel step hidden" data-step="summary">
+    <h2>Quotation</h2>
+    <div class="qhead">
+      <div><span>Quotation No.</span><b id="qNo"></b></div>
+      <div><span>Date</span><b id="qDate"></b></div>
+      <div><span>Prepared by</span><b id="qBy">–</b></div>
     </div>
     <dl class="custprint" id="custPrint"></dl>
     <p class="sub" id="sumSub"></p>
@@ -560,10 +565,10 @@ S.rows.push(newRow());
 const R = () => S.rows[S.ri];
 const $ = id => document.getElementById(id);
 const money = n => CONFIG.currency + " " + Math.round(n).toLocaleString("en-IN");
-const STEP_NAMES = {material:"Select Material", color:"Select Colour", hardware:"Select Hardware", layout:"Select Layout", custom:"Customize Layout", summary:"Quotation"};
+const STEP_NAMES = {material:"Select Material", color:"Select Colour", hardware:"Select Hardware", layout:"Select Layout", custom:"Customize Layout", customer:"Customer Details", summary:"Quotation"};
 const hasColors = () => !!(S.material && CONFIG.materials[S.material].colors.length);
 // Steps shown depend on the choices: Compact has no colour choice, doors only has its own hardware.
-function flow(){ return ["material", ...(S.material && !hasColors() ? [] : ["color"]), "layout", ...(needHardware() ? ["hardware"] : []), "custom", "summary"]; }
+function flow(){ return ["material", ...(S.material && !hasColors() ? [] : ["color"]), "layout", ...(needHardware() ? ["hardware"] : []), "custom", "customer", "summary"]; }
 const cur = () => flow()[S.step-1];
 const doorsOnly = (r=R()) => r.layout === "doorsOnly";
 const needHardware = () => !S.rows.every(r=>doorsOnly(r));     // doors-only rows have their own hardware
@@ -584,16 +589,18 @@ function renderSteps(){
   document.querySelectorAll("#steps li").forEach(li=>li.onclick=()=>{const n=+li.dataset.go; if(n<=S.maxStep) go(n);});
 }
 function canNext(){
-  return ({material:!!S.material, color:!!S.color, hardware:!!S.hardware, layout:S.rows.every(r=>r.layout), custom:true, summary:false})[cur()];
+  return ({material:!!S.material, color:!!S.color, hardware:!!S.hardware, layout:S.rows.every(r=>r.layout), custom:true, customer:true, summary:false})[cur()];
 }
+const customerFilled = () => ["cName","cPhone"].every(id=>$(id).value.trim());
 function go(n){
+  if(flow()[n-1]==="summary" && !customerFilled()) n=flow().indexOf("customer")+1;
   S.step=n; S.maxStep=Math.max(S.maxStep,n);
   const key=cur(), last=flow().length;
   document.querySelectorAll(".step").forEach(s=>s.classList.toggle("hidden",s.dataset.step!==key));
   renderSteps(); renderStep();
   $("btnPrev").disabled = n===1;
   $("btnNext").classList.toggle("hidden", n===last);
-  $("btnNext").textContent = key==="custom" ? "Show my price →" : "Next →";
+  $("btnNext").textContent = key==="customer" ? "Show quotation →" : "Next →";
   $("btnNext").disabled = !canNext();
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -629,7 +636,7 @@ function renderStep(){
     renderRowTabs($("rowTabsLayout"), true); renderLayouts();
   }
   if(key==="custom"){ syncStalls(); renderRowTabs($("rowTabsCustom"), false); renderCustomize(); }
-  if(key==="summary"){ renderSummary(); }
+  if(key==="summary"){ renderSummary(); setTimeout(()=>saveToDrive(), 300); }
 }
 
 function renderLayouts(){
@@ -1228,7 +1235,7 @@ $("stallCount").onchange=e=>R().count=+e.target.value;
 $("urinalCount").onchange=e=>R().urinals=+e.target.value;
 
 /* ---------- nav ---------- */
-$("btnNext").onclick=()=>{ if(canNext()) go(S.step+1); };
+$("btnNext").onclick=()=>{ if(canNext() && (cur()!=="customer" || customerReady())) go(S.step+1); };
 $("btnPrev").onclick=()=>{ if(S.step>1) go(S.step-1); };
 $("btnReset").onclick=()=>{ if(confirm("Start a new quotation? This one will be cleared.")) location.reload(); };
 
