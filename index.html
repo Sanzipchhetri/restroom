@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="logo.png">
-<title>Restroom Cubicle Price Planner | Carpenters Stop</title>
+<title>Restroom Cubicle Quotation | Carpenters Stop</title>
 <style>
   :root{
     --brand:#cd093b; --brand-d:#a3072f; --brand-l:#fdecf0; --navy:#001052; --navy-2:#1a2a6c;
@@ -40,6 +40,7 @@
   /* option cards */
   .grid{display:grid;gap:16px}
   .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
   .g4{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
   .g5{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
   .opt{position:relative;border:2px solid var(--line);border-radius:12px;background:#fff;padding:16px;cursor:pointer;transition:.15s;text-align:left;font:inherit;color:inherit}
@@ -52,10 +53,18 @@
   .opt ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
   .opt .tag{display:inline-block;font-size:12px;background:#E6E7EE;border-radius:20px;padding:2px 10px;margin-top:10px;color:var(--ink)}
   .mat-img{height:130px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:22px;letter-spacing:.5px}
-  .sw{height:90px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+  .sw{height:130px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
   .opt.small{padding:10px;text-align:center;font-size:14px}
   .opt.small .tick{top:6px;right:6px}
   .opt svg{display:block;margin:auto}
+  /* rows (one tab per row of cubicles) */
+  .rowtabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+  .rt{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:30px;background:#fff;overflow:hidden}
+  .rt button,button.rt{font:inherit;font-weight:600;border:0;background:none;padding:7px 14px;cursor:pointer;color:var(--navy)}
+  .rt.on{border-color:var(--brand);background:var(--brand-l)}
+  .rt .x{padding:7px 12px 7px 2px;color:var(--muted);font-size:18px;line-height:1}
+  .rt .need{color:var(--brand);font-weight:400;font-size:12px}
+  button.rt.add{border:2px dashed #e98aa2;color:var(--brand);font-weight:700;padding:7px 16px}
   /* forms */
   .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
   .fld{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}
@@ -109,10 +118,107 @@
     .steps li .t{display:none}
     .perks{grid-template-columns:1fr 1fr}
   }
+  /* quotation */
+  .qhead{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin:0 0 18px;font-size:14px}
+  .qhead span{color:var(--muted);margin-right:6px}
+  .qhead b{color:var(--navy)}
+  .fld .req{color:var(--brand)}
+  .fld.bad input{border-color:var(--brand);outline:2px solid #f3a9bc}
+  .custprint{display:none;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+  .custprint dt{color:var(--muted)}
+  .custprint dd{margin:0;font-weight:600}
   @media print{
-    header .contact,.steps,.nav,.perks,.no-print,footer{display:none!important}
+    .steps,.nav,.perks,.no-print,footer,main>h1{display:none!important}
     body{background:#fff}
     .panel{border:0;padding:0}
+    .custprint{display:grid}
+    .sum{grid-template-columns:1fr}
+  }
+  @page{margin:12mm 14mm 14mm; @bottom-left{content:"Page " counter(page);font:10px system-ui,sans-serif;color:#8a93a0} @bottom-right{content:"www.carpentersstop.com.np";font:10px system-ui,sans-serif;color:#8a93a0}}
+  /* customer quotation: a letter in the company's own format, printed on its own */
+  .custdoc{display:none;font-family:gilroy,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2933;font-size:12.5px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .custdoc table{font-size:inherit;width:100%;border-collapse:collapse}
+  .custdoc th,.custdoc td{border:0;padding:0;text-transform:none;letter-spacing:0;color:inherit;font-size:inherit}
+  .custdoc p{margin:0 0 6px}
+  /* letterhead, repeated on every page */
+  .custdoc .lh{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:3px solid var(--brand);margin-bottom:16px}
+  .custdoc .lh .brand{display:flex;align-items:center;gap:12px}
+  .custdoc .lh img{width:54px;height:54px;object-fit:contain}
+  .custdoc .lh .n{font-size:21px;font-weight:800;color:var(--navy);line-height:1.1;letter-spacing:.2px}
+  .custdoc .lh .t{font-size:10.5px;font-weight:700;color:var(--brand);letter-spacing:1.4px;text-transform:uppercase;margin-top:3px}
+  .custdoc .lh .addr{text-align:right;font-size:11.5px;color:#4a5562;line-height:1.55}
+  .custdoc .lh .addr b{color:var(--navy)}
+  /* title band */
+  .custdoc .band{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 14px}
+  .custdoc .band h2{margin:0;font-size:26px;font-weight:800;letter-spacing:3px;color:var(--navy)}
+  .custdoc .band .meta{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:12px}
+  .custdoc .band .meta span{color:var(--muted);text-align:right}
+  .custdoc .band .meta b{color:var(--navy)}
+  /* customer & project cards */
+  .custdoc .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;break-inside:avoid}
+  .custdoc .card{background:#f4f5f8;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .custdoc .card .k{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
+  .custdoc .card .who{font-size:15px;font-weight:800;color:var(--navy)}
+  .custdoc .card dl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:0}
+  .custdoc .card dt{color:var(--muted)}
+  .custdoc .card dd{margin:0;font-weight:600}
+  .custdoc .subj{font-weight:700;color:var(--navy);font-size:13.5px;margin:0 0 8px}
+  /* section headings */
+  .custdoc h3{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--navy);margin:18px 0 8px;break-after:avoid}
+  .custdoc h3::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--brand)}
+  /* drawings */
+  .custdoc .plans{display:grid;gap:10px}
+  .custdoc .plan{border:1px solid var(--line);border-radius:10px;padding:8px 10px;break-inside:avoid}
+  .custdoc .plan{display:flex;flex-direction:column;justify-content:space-between}
+  .custdoc .plan svg{max-height:230px!important;display:block;margin:auto}
+  .custdoc .plan .cap{text-align:center;color:var(--muted);font-size:11px;margin-top:2px}
+  /* price table */
+  .custdoc .pt{border:1px solid #cfd3de;border-radius:10px;overflow:hidden;border-collapse:separate;border-spacing:0}
+  .custdoc .pt th{background:var(--navy);color:#fff;font-weight:700;font-size:11px;letter-spacing:.4px;padding:8px 8px;text-align:center}
+  .custdoc .pt td{padding:10px 8px;border-top:1px solid #e1e3ea;vertical-align:top}
+  .custdoc .pt tbody tr:nth-child(even) td{background:#fafbfc}
+  .custdoc .pt td.c{text-align:center}
+  .custdoc .pt td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .custdoc .pt td.amt{font-weight:700;color:var(--navy)}
+  .custdoc .pt .it{font-weight:800;color:var(--navy);font-size:13.5px;margin-bottom:3px}
+  .custdoc .pt .it small{font-weight:600;color:var(--brand);font-size:11px;margin-left:6px}
+  .custdoc .pricepg{break-before:page}
+  .custdoc .pt .ds{color:#3b4652;font-size:11px;margin-bottom:6px}
+  .custdoc .pt .kv{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 10px;margin:0;font-size:10.5px;background:#f6f7fa;border-radius:6px;padding:6px 10px}
+  .custdoc .pt .kv dt{color:var(--muted)}
+  .custdoc .pt .kv dd{margin:0;font-weight:600;color:#1f2933}
+  .custdoc .pt .sh{font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--brand);margin:8px 0 3px}
+  .custdoc .pt ul.props{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1px 16px;font-size:10px;color:#3b4652}
+  .custdoc .pt ul.props li{padding-left:13px;position:relative}
+  .custdoc .pt ul.props li.w{grid-column:1/-1}
+  .custdoc .pt .spn{font-size:10px;font-style:italic;color:#3b4652;margin-top:3px}
+  .custdoc .pt ul.props li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+  .custdoc .pt .hwg{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:10px;line-height:1.3}
+  .custdoc .pt .hwg b{display:block;color:#1f2933;font-weight:700}
+  .custdoc .pt .hwg span{color:var(--muted)}
+  .custdoc .pt td{padding:9px 8px}
+  .custdoc .t1 .pt .kv,.custdoc .t1 .pt .ds{font-size:9.5px} .custdoc .t1 .pt ul.props,.custdoc .t1 .pt .hwg{font-size:9px} .custdoc .t1 .pt td{padding:7px 8px}
+  .custdoc .t2 .pt .kv,.custdoc .t2 .pt .ds{font-size:8.5px} .custdoc .t2 .pt ul.props,.custdoc .t2 .pt .hwg{font-size:8px;gap:1px 14px} .custdoc .t2 .pt .sh{margin:5px 0 2px;font-size:8px} .custdoc .t2 .pt td{padding:5px 8px} .custdoc .t2 .pt .it{font-size:12px} .custdoc .t2 .pt .hwg{grid-template-columns:1fr 1fr 1fr}
+  .custdoc .t3 .pt .kv,.custdoc .t3 .pt .ds,.custdoc .t3 .pt ul.props,.custdoc .t3 .pt .hwg{font-size:7.5px} .custdoc .t3 .pt td{padding:3px 8px} .custdoc .t3 .pt .kv{padding:3px 8px}
+  .custdoc .pt tr.tot td{background:var(--brand)!important;color:#fff;font-weight:800;font-size:14px;padding:10px 8px;border-top:0}
+  .custdoc .words{margin:8px 0 0;font-size:12px}
+  .custdoc .words b{color:var(--navy)}
+  .custdoc .note{color:#1f2933;font-size:12px;margin-top:10px;background:var(--brand-l);border-left:3px solid var(--brand);padding:8px 12px;border-radius:6px}
+  /* terms */
+  .custdoc .terms{font-size:14px;line-height:1.6;color:#2b3540;break-before:page}
+  .custdoc .terms .sec{break-inside:avoid;margin-bottom:6px}
+  .custdoc .terms h3{font-size:1em;margin:1.4em 0 .4em}
+  .custdoc .terms h3::before{height:17px}
+  .custdoc .terms .sec:first-child h3{margin-top:0}
+  .custdoc .terms ul{margin:2px 0 4px;padding-left:24px}
+  .custdoc .terms li{margin-bottom:3px}
+  .custdoc .terms p{margin:0 0 5px!important}
+  .custdoc .closing{font-size:1em;line-height:1.6;margin-top:1.5em!important}
+  .custdoc .sign{font-size:1em;line-height:1.7;margin-top:1.5em;break-inside:avoid}
+  .custdoc .sign b{color:var(--navy)}
+  @media print{
+    body.print-cust>*:not(#custDoc){display:none!important}
+    body.print-cust #custDoc{display:block}
   }
 </style>
 </head>
@@ -128,7 +234,7 @@
 </header>
 
 <main>
-  <h1>Restroom Cubicle Price Planner</h1>
+  <h1>Restroom Cubicle Quotation</h1>
   <ol class="steps" id="steps"></ol>
 
   <!-- MATERIAL -->
@@ -145,15 +251,23 @@
     <div class="grid g5" id="colorList"></div>
   </section>
 
+  <!-- HARDWARE -->
+  <section class="panel step hidden" data-step="hardware">
+    <h2>Select Hardware</h2>
+    <p class="sub">Hinges, lock, handle, coat hook, legs, channels and top rail are included.</p>
+    <div class="grid g3" id="hardwareList"></div>
+  </section>
+
   <!-- LAYOUT -->
   <section class="panel step hidden" data-step="layout">
     <h2>Select Layout</h2>
-    <p class="sub">Tell us how many cubicles and how they sit in the room.</p>
+    <p class="sub">Tell us how many cubicles and how they sit in the room. For a second room or another row of cubicles, add another row.</p>
+    <div class="rowtabs" id="rowTabsLayout"></div>
     <div class="boxed">
       <div class="row">
         <div class="fld"><label for="roomTitle">Room title</label><input id="roomTitle" placeholder="e.g. Ground floor – Gents"></div>
         <div class="fld" style="max-width:170px"><label for="stallCount">Number of cubicles</label><select id="stallCount"></select></div>
-        <div class="fld" style="max-width:170px"><label for="urinalCount">Urinal screens</label><select id="urinalCount"></select></div>
+        <div class="fld" style="max-width:170px"><label for="urinalCount">Urinal screens (450×900 mm)</label><select id="urinalCount"></select></div>
       </div>
     </div>
     <div class="grid g4" id="layoutList"></div>
@@ -163,15 +277,16 @@
   <section class="panel step hidden" data-step="custom">
     <h2>Customize Layout</h2>
     <p class="sub">Standard sizes are already applied. Change them only if your room needs it.</p>
+    <div class="rowtabs" id="rowTabsCustom"></div>
     <div class="cust">
       <div class="side">
-        <h4>All cubicles</h4>
+        <h4 id="custHead">All cubicles</h4>
         <div class="row">
           <div class="fld" id="depthWrap"><label for="depth">Cubicle depth (mm)</label><select id="depth"></select></div>
-          <div class="fld"><label for="height">Panel height (mm)</label><select id="height"></select></div>
+          <div class="fld" id="heightWrap"><label for="height">Panel height (mm)</label><select id="height"></select></div>
         </div>
         <div class="row" style="margin-top:10px">
-          <div class="fld"><label for="thickness">Board thickness</label><select id="thickness"></select></div>
+          <div class="fld" id="thicknessWrap"><label for="thickness">Board thickness</label><select id="thickness"></select></div>
         </div>
         <div class="row" style="margin-top:10px">
           <div class="fld"><label for="install">Installation</label>
@@ -190,9 +305,33 @@
     </div>
   </section>
 
-  <!-- SUMMARY -->
+  <!-- SUMMARY / QUOTATION -->
   <section class="panel step hidden" data-step="summary">
-    <h2>Your Estimate</h2>
+    <h2>Quotation</h2>
+    <div class="qhead">
+      <div><span>Quotation No.</span><b id="qNo"></b></div>
+      <div><span>Date</span><b id="qDate"></b></div>
+      <div><span>Prepared by</span><b id="qBy">–</b></div>
+    </div>
+    <div class="boxed no-print">
+      <b>Customer details</b>
+      <div class="row" style="margin-top:10px">
+        <div class="fld"><label for="cName">Customer name <span class="req">*</span></label><input id="cName" autocomplete="off"></div>
+        <div class="fld"><label for="cCompany">Company / organisation</label><input id="cCompany" autocomplete="off"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="fld"><label for="cPhone">Phone <span class="req">*</span></label><input id="cPhone" type="tel" autocomplete="off" placeholder="98XXXXXXXX"></div>
+        <div class="fld"><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="off"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="fld"><label for="cSite">Site address</label><input id="cSite" autocomplete="off" placeholder="Building, area, city"></div>
+        <div class="fld"><label for="cBy">Prepared by (sales person)</label><input id="cBy" autocomplete="off"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="fld"><label for="cNote">Notes for the customer</label><textarea id="cNote" rows="2"></textarea></div>
+      </div>
+    </div>
+    <dl class="custprint" id="custPrint"></dl>
     <p class="sub" id="sumSub"></p>
     <div class="sum">
       <div>
@@ -200,55 +339,61 @@
         <p class="disclaimer" id="disclaimer"></p>
       </div>
       <div>
-        <div class="bigprice"><div>Estimated total (incl. VAT)</div><div class="v" id="bigTotal"></div><div id="perStall" style="color:var(--muted);font-size:14px"></div></div>
+        <div class="bigprice"><div>Total</div><div class="v" id="bigTotal"></div><div id="perStall" style="color:var(--muted);font-size:14px"></div><div id="custTotal" style="color:var(--muted);font-size:13px;margin-top:4px"></div></div>
         <dl class="spec" id="specList"></dl>
         <div class="draw" id="sumDrawing" style="margin-bottom:16px"></div>
-        <div class="boxed no-print">
-          <b>Get a confirmed quotation</b>
-          <div class="row" style="margin-top:10px">
-            <div class="fld"><label for="cName">Your name</label><input id="cName"></div>
-            <div class="fld"><label for="cPhone">Phone</label><input id="cPhone" type="tel"></div>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <div class="fld"><label for="cSite">Site location</label><input id="cSite" placeholder="City / area"></div>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <div class="fld"><label for="cNote">Notes</label><textarea id="cNote" rows="2"></textarea></div>
-          </div>
-          <div class="nav" style="margin-top:14px">
-            <button class="btn wa" id="sendWa">Send on WhatsApp</button>
-            <button class="btn" id="sendMail">Send by email</button>
-            <button class="btn" onclick="window.print()">Print / Save PDF</button>
-          </div>
-        </div>
       </div>
+    </div>
+    <div class="nav no-print" style="margin-top:6px">
+      <button class="btn pri" id="sendCust">Customer quotation (PDF)</button>
+      <button class="btn" id="sendPrint">Print internal quotation</button>
+      <button class="btn wa" id="sendWa">Send to customer on WhatsApp</button>
+      <button class="btn" id="sendMail">Send to customer by email</button>
     </div>
   </section>
 
   <div class="nav">
-    <button class="btn" id="btnReset">Start over</button>
+    <button class="btn" id="btnReset">New quotation</button>
     <button class="btn" id="btnPrev">← Previous</button>
     <button class="btn pri" id="btnNext">Next →</button>
   </div>
 
   <div class="perks">
     <div><b>Moisture proof</b>made for wet areas</div>
-    <div><b>SS 304 hardware</b>included</div>
+    <div><b>Hardware included</b>stainless steel, or nylon &amp; aluminum</div>
     <div><b>Site measurement</b>before production</div>
     <div><b>Need help?</b><span id="perkPhone"></span></div>
   </div>
 </main>
 <footer>© <span id="yr"></span> Carpenters Stop · Prices shown are estimates and are confirmed after site measurement.</footer>
 
+<div class="custdoc" id="custDoc"></div>
+
 <script>
+/* Draws a vertical-grain board finish as a small vector pattern (CSS background).
+   tones = broad bands left to right, dark/light = fine grain lines, cross = add fine horizontal lines. */
+function grain({tones, dark, light, strength, seed, cross}){
+  const rgb = h => [1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3));
+  const layer = (id, freq, hex, sd) => { const [r,g,b]=rgb(hex);
+    return `<filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="${sd}"/><feColorMatrix values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 4 0 0 0 -1.8"/></filter>`; };
+  const rect = (fill, o=1) => `<rect width="300" height="300" ${fill} opacity="${o}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><defs><linearGradient id="t">`
+    + tones.map((c,i)=>`<stop offset="${(i/(tones.length-1)).toFixed(3)}" stop-color="${c}"/>`).join("") + `</linearGradient>`
+    + layer("d","0.26 0.002",dark,seed) + layer("l","0.38 0.003",light,seed+7)
+    + (cross ? layer("h","0.04 0.8",dark,seed+3)+layer("w","0.7 0.05",light,seed+5) : "") + `</defs>`
+    + rect('fill="url(#t)"') + rect('filter="url(#d)"',strength) + rect('filter="url(#l)"',strength*.7)
+    + (cross ? rect('filter="url(#w)"',.3)+rect('filter="url(#h)"',.45) : "") + `</svg>`;
+  return `${tones[0]} url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,"%27")}") center/cover`;
+}
+
 /* =====================================================================
    CONFIG — edit prices, colours and contact details here.
-   All money in NPR. Board rates are per square foot of finished board.
+   All money in NPR. Board is charged in full sheets: sheet size in sq.ft x ratePerSqft.
    ===================================================================== */
 const CONFIG = {
   company: { phone: "+977 9801984543", whatsapp: "9779801984543", email: "info@carpentersstop.com.np" },
   currency: "Rs.",
-  vatRate: 0.13,
+  vatRate: 0.07,                  // added into every amount on the quotation; not shown separately
   materials: {
     compact: {
       name: "Compact Laminate (HPL)",
@@ -257,9 +402,11 @@ const CONFIG = {
       points: ["Fully waterproof solid core", "Scratch, impact & graffiti resistant", "15+ year service life"],
       tag: "Premium",
       bg: "linear-gradient(135deg,#1a2a6c,#001052)",
-      thickness: { 12: 1.00, 13: 1.06 },   // mm : price multiplier
+      thickness: { 12: 1.00 },               // mm : price multiplier
       defaultThickness: 12,
-      ratePerSqft: 1450,                     // ← PLACEHOLDER: set your real rate
+      ratePerSqft: 937.5,
+      sheetFt: { w: 6, h: 6 },               // full sheet; every cut piece uses the full 6 ft height
+      halfSheet: true,                       // a sheet used 50% or less is charged at half price
       colors: [],                            // no colour choice – colour step is skipped
       standardFinish: "Standard finish"
     },
@@ -267,15 +414,26 @@ const CONFIG = {
       name: "Boilo Board",
       short: "Boilo",
       blurb: "Boiling-water-resistant board with a laminated face. Economical choice for offices, schools and light-traffic restrooms.",
-      points: ["Water-resistant core, laminated both sides", "Lighter & more economical", "Wide range of wood & solid finishes"],
+      points: ["Water-resistant core, laminated both sides", "Lighter & more economical", "Solid & wood-grain finishes"],
       tag: "Value",
       bg: "linear-gradient(135deg,#c08a55,#8a5a2e)",
-      thickness: { 18: 1.00, 25: 1.25 },
-      defaultThickness: 18,
-      ratePerSqft: 650,                      // ← PLACEHOLDER: set your real rate
+      thickness: { 12: 1.00 },
+      defaultThickness: 12,
+      ratePerSqft: 371,
+      sheetFt: { w: 8, h: 6 },
+      halfSheet: true,                       // a sheet used 50% or less is charged at half price
       colors: [
-        ["White","#f5f5f2"],["Ivory","#efe6d2"],["Ash Grey","#a9aaa7"],["Graphite","#4a4d50"],
-        ["Maple","#d8b585"],["Teak","#9a6a3d"],["Walnut","#6b4a32"],["Wenge","#3f2d22"]
+        // [name - code, plain colour or pattern]. Patterns are drawn in code by grain(), no picture files needed.
+        ["Silver Grey - 1104","#d2dcda"],
+        ["Slate Grey - 1105","#5e5c58"],
+        ["Everest Green - 1158","#447070"],
+        ["Light Pink - 1162","#ecc4ab"],
+        ["Grey Cross Line - 3386", grain({
+          tones:["#261d19","#1a1210","#2b221e","#120c0a","#2a211d","#1d1512","#271e1a","#140d0b","#2a201c","#1a1210"],
+          dark:"#050302", light:"#5a4d45", strength:.6, seed:4, cross:true })],
+        ["Persian Vertical Walnut - 3496", grain({
+          tones:["#95745a","#97775e","#916f56","#95755c","#9a7a61","#a38369","#9d7b61","#a28268","#ac8f74","#a9896d","#b29377","#ab896d","#ba9c82","#b6977b"],
+          dark:"#77543c", light:"#d0b294", strength:.42, seed:11 })]
       ]
     }
   },
@@ -285,45 +443,127 @@ const CONFIG = {
     cornerL:   { name: "Corner – wall on left",  desc: "Side wall on the left, open end on the right." },
     cornerR:   { name: "Corner – wall on right", desc: "Side wall on the right, open end on the left." },
     free:      { name: "Free standing",  desc: "Back wall only, both ends open." },
-    doorsOnly: { name: "Walls already built – doors only", desc: "Cubicle walls already exist. We supply the front pilasters and doors only." }
+    doorsOnly: { name: "Walls already built – doors only", desc: "Cubicle walls already exist. We supply and fit the doors only." }
   },
   sizes: {
     stdWidth: 900, stdDoor: 600,
     depths: [1200,1350,1500,1650,1800,2000],
     defaultDepth: 1500,
-    heights: [1500,1650,1800,1950,2100],
+    heights: [1800],              // 6 ft, the board height
     defaultHeight: 1800,
-    floorGap: 150,                // gap under panels & doors
-    urinal: { w: 450, h: 1200 }   // urinal screen size
+    urinal: { w: 450, h: 900 }    // standard urinal screen, mm
   },
-  hardware: {                     // NPR, ← PLACEHOLDERS
-    doorSet: 4200,                // hinges, lock with indicator, coat hook, handle (SS 304)
-    pilasterLeg: 650,             // per adjustable SS leg
-    bracketPerPanel: 1100,        // U/L brackets & fixings per divider panel / wall joint
-    urinalBracketSet: 1200
+  // Hardware types, offered for both materials. Prices in NPR without VAT.
+  //   doorSet = hinges, lock with indicator, coat hook, handle (per door)     leg = per adjustable leg (see legsPerCubicle)
+  //   channelSet = 2 U channels + 2 door channels, per cubicle                topRail = per full length (see topRailLength)
+  //   fChannel = per open end of the row (corner / free standing)
+  // fittings / rails = the metal or plastic named on the estimate for door sets & legs / channels, rails & brackets.
+  hardware: {
+    steel: { name: "Stainless Steel", fittings: "Stainless Steel", rails: "Stainless Steel",
+             desc: "Strong metal fittings with a brushed steel look.", metal: ["#f4f5f6","#a9afb5","#6f767d"],
+             doorSet: 13500, leg: 2000, channelSet: 8400, topRail: 12500, fChannel: 4000 },
+    nylon: { name: "Nylon & Aluminum", fittings: "Nylon", rails: "Aluminum",
+             desc: "Nylon door fittings and legs, with aluminum channels and top rail.", metal: ["#4b4f55","#2c2f34","#17191c"],
+             doorSet: 7500, leg: 1775, channelSet: 7600, topRail: 11000, fChannel: 3800 }
   },
-  installPerCubicle: 2500,        // ← PLACEHOLDER
-  installPerUrinal: 800,
-  wastage: 0.10                   // 10% cutting wastage on board area
+  // Walls already built, doors only: these replace all the hardware above. Both are per door.
+  doorOnly: { name: "SS D-Pole", hardwareSet: 8500, dPoleSet: 11250 },   // dPoleSet = 2 pcs
+  legsPerCubicle: 1,
+  topRailLength: 3000,            // mm; a part length is charged as a full one
+  installPerCubicle: 7000,
+  urinalScreen: 7500,             // per urinal screen, fixed price: board, hardware and installation all included
+
+  // ---- Customer quotation letter (the "Customer quotation (PDF)" button). Edit the wording here. ----
+  letter: {
+    company: "CARPENTERS STOP PVT LTD",
+    address: "Gyaneshwor, Kathmandu, Nepal",
+    phones: "01-4520202, 4517684",
+    signOff: "Carpenters Stop Pvt. Ltd.",
+    shownHeight: 1980,            // height printed on the customer quotation only; prices still use the 1800 mm board height
+    // board name and its properties, listed once (on the first item that uses the board)
+    board: {
+      compact: { name: "HPL/Compact board", props: [
+        ["wide", "Made out of urea free thermosetting phenolic resin treated high quality kraft papers and melamine resin treated decor paper"],
+        "Conforms to IS: 2046 quality standards", "BS-476/97 standard for fire retardant",
+        ["wide", "Greenguard standard for low chemical emission"]],
+        note: "Warpage criteria is 3.0 mm/1000 mm for panels as per EN standard 438." },
+      boilo: { name: "BOILO board", props: [
+        "Fiber wood compressed, density 1180 kg/m³", "Antibacterial surface", "High moisture resistance", "High impact & high rigidity",
+        "Stain resistance", "Borer proof", "Termite proof (1 year test certificate from IPRITI)", "Boiling water proof",
+        ["wide", "Fire retardant: ASTM E84-2020, Class 1 or A (Flame Spread Index 6.37, Smoke Development 77.57), tested by Spectro Analytical Lab Ltd."],
+        ["wide", "IS 5509: 2000 certified (Flammability 100, Flame Penetration 51, Rate of Burning 39)"]] }
+    },
+    // hardware listed under each item as [part, size & grade]; a third value "fEnd" = only when the row has an open end
+    hardware: {
+      steel: { made: "SS", items: [
+        ["Spring loaded butt hinges", "58 × 18.5 × 78 mm · SS-304"],
+        ["Thumb turn with occupancy indicator", "D53 mm · SS-304"],
+        ["Coat hook", "105 × 43 × 62 mm · SS-304"],
+        ["Door knob", "D38.5 × 40 mm · SS-304"],
+        ["Adjustable leg", "D58 mm × 150–200 mm H · SS-316"],
+        ["U-profiles", "21 × 16 × 0.8 mm thk · SS-304"],
+        ["F-profiles", "34 × 17 × 0.8 mm thk · SS-304", "fEnd"],
+        ["Door stopper", "20 × 14 × 0.8 mm thk · SS-304"],
+        ["Top supporting beam", "41 × 41 × 1.2 mm thk SS top rail, fixed to mid & end pilasters"]] },
+      nylon: { made: "Nylon & Aluminum", items: [
+        ["Spring loaded hinges", "Nylon"],
+        ["Thumb turn with occupancy indicator", "Nylon"],
+        ["Coat hook", "Nylon"],
+        ["Door knob", "Nylon"],
+        ["Adjustable leg", "Nylon"],
+        ["U-profiles", "Aluminum"],
+        ["F-profiles", "Aluminum", "fEnd"],
+        ["Door stopper", "—"],
+        ["Top supporting beam", "Aluminum top rail, fixed to mid & end pilasters"]] },
+      doorOnly: { made: "SS", items: [
+        ["D-pole set", "2 pcs per door · SS"],
+        ["Hinges, thumb turn with occupancy indicator, coat hook & door knob", "SS"]] }
+    },
+    // the pages after the price table. Lines starting with "• " are bullets, "  o " sub-bullets, "**" bold.
+    terms: [
+      ["", "Terms of Payment:\n• Advance of 85% of the amount needed to be given at the time of order.\n• 5% of the amount needed to be provided after delivery.\n• 10% of the amount after the installation is completed."],
+      ["2. FREIGHT:", "The above prices include the freight within Kathmandu valley, for outside the valley the cost is on customers scope. The material will be delivered within 45 working days after 1st advance payment."],
+      ["3. INSTALLATION", "Please note that the wall surface on which the cubicle is to be installed should be at level. If there are undulances in the wall or the surface, then the costs to make it level will be additional. We may or may not be able to level the surface.\nThe Electrical as well as Plumbing pipeline should be clarified beforehand, any mistake on the given instruction is on the customer's scope.\nThe installation work will start after 2nd payment."],
+      ["4. SUPPLIES", "The client should provide safe and secure space to store the materials. Necessary supplies like water, electricity etc. should be provided free of charge.\n**If the installation is out of Kathmandu the client needs to bear the transportation, food and stay of the team members."],
+      ["5. OTHER TERMS AND CONDITION", "• The Client should send the required purchase order in the name of **CARPENTERS STOP PVT. LTD.**\n• Need approved technical Specifications:\n  o Actual Measurement from site\n• The billing of the above product is done as material (i.e. {board} in sq. mt. and hardware in pc.)"]
+    ],
+    // terms that differ by material: same heading as in terms above ("" = Terms of Payment)
+    termsFor: {
+      compact: {
+        "": "Terms of Payment:\n• Advance of 75% of the amount needed to be given at the time of order.\n• 10% of the amount needed to be provided after delivery.\n• 15% of the amount after the installation is completed.",
+        "2. FREIGHT:": "The above prices include the freight within the Kathmandu Valley area. Transportation costs outside Kathmandu Valley will be on customer's scope. The material will be delivered within 45 working days after 1st advance payment."
+      }
+    },
+    supplyOnlyInstall: "Installation is not included in this quotation. The prices above are for supply only."
+  }
 };
 
 /* ===================================================================== */
 const S = {
   step: 1, maxStep: 1,            // 1-based position in flow()
-  material: null, color: null, layout: null,
-  title: "", count: 3, urinals: 0,
-  depth: CONFIG.sizes.defaultDepth, height: CONFIG.sizes.defaultHeight, thickness: null,
-  install: 1,
-  stalls: []   // {w, door, swing:'in'|'out'}
+  material: null, color: null, hardware: null,
+  quoteNo: null, quoteDate: null,  // made when the quotation is first shown
+  height: CONFIG.sizes.defaultHeight, thickness: null, install: 1,   // shared by every row
+  rows: [],    // one per row of cubicles: see newRow()
+  ri: 0        // the row being edited
 };
+function newRow(){ return { title: "", layout: null, count: 3, urinals: 0, depth: CONFIG.sizes.defaultDepth, stalls: [] }; }   // stalls: {w, door, swing:'in'|'out'}
+S.rows.push(newRow());
+const R = () => S.rows[S.ri];
 const $ = id => document.getElementById(id);
 const money = n => CONFIG.currency + " " + Math.round(n).toLocaleString("en-IN");
-const STEP_NAMES = {material:"Select Material", color:"Select Colour", layout:"Select Layout", custom:"Customize Layout", summary:"Summary"};
+const STEP_NAMES = {material:"Select Material", color:"Select Colour", hardware:"Select Hardware", layout:"Select Layout", custom:"Customize Layout", summary:"Quotation"};
 const hasColors = () => !!(S.material && CONFIG.materials[S.material].colors.length);
-// Steps shown depend on the material: Compact has no colour choice.
-function flow(){ return ["material", ...(S.material && !hasColors() ? [] : ["color"]), "layout", "custom", "summary"]; }
+// Steps shown depend on the choices: Compact has no colour choice, doors only has its own hardware.
+function flow(){ return ["material", ...(S.material && !hasColors() ? [] : ["color"]), "layout", ...(needHardware() ? ["hardware"] : []), "custom", "summary"]; }
 const cur = () => flow()[S.step-1];
-const doorsOnly = () => S.layout === "doorsOnly";
+const doorsOnly = (r=R()) => r.layout === "doorsOnly";
+const needHardware = () => !S.rows.every(r=>doorsOnly(r));     // doors-only rows have their own hardware
+const hardwareName = () => [needHardware() && CONFIG.hardware[S.hardware].name,
+  S.rows.some(r=>doorsOnly(r)) && CONFIG.doorOnly.name + (needHardware() ? " (doors only)" : "")].filter(Boolean).join(" + ");
+const pl = (q,one) => `${q} ${one}${q>1?"s":""}`;
+const rowName = (r,i) => r.title || `Row ${i+1}`;
+const rowDesc = r => `${CONFIG.layouts[r.layout].name} · ${pl(r.count, doorsOnly(r)?"door":"cubicle")}${r.urinals?` + ${pl(r.urinals,"urinal screen")}`:""}`;
 const colorName = () => hasColors() ? S.color : CONFIG.materials[S.material].standardFinish;
 
 /* ---------- stepper ---------- */
@@ -336,7 +576,7 @@ function renderSteps(){
   document.querySelectorAll("#steps li").forEach(li=>li.onclick=()=>{const n=+li.dataset.go; if(n<=S.maxStep) go(n);});
 }
 function canNext(){
-  return ({material:!!S.material, color:!!S.color, layout:!!S.layout, custom:true, summary:false})[cur()];
+  return ({material:!!S.material, color:!!S.color, hardware:!!S.hardware, layout:S.rows.every(r=>r.layout), custom:true, summary:false})[cur()];
 }
 function go(n){
   S.step=n; S.maxStep=Math.max(S.maxStep,n);
@@ -364,28 +604,66 @@ function renderStep(){
     cards($("materialList"), Object.entries(M).map(([k,m])=>({key:k,html:
       `<div class="mat-img" style="background:${m.bg}">${m.short.toUpperCase()}</div>
        <h3>${m.name}</h3><p>${m.blurb}</p><ul>${m.points.map(p=>`<li>${p}</li>`).join("")}</ul>
-       <span class="tag">${m.tag} · from ${money(m.ratePerSqft)}/sq.ft</span>`})),
+       <span class="tag">${m.tag} · ${CONFIG.currency} ${m.ratePerSqft.toLocaleString("en-IN")}/sq.ft</span>`})),
       S.material, k=>{ if(S.material!==k){S.color=null; S.thickness=M[k].defaultThickness; S.maxStep=1;} S.material=k; renderSteps(); });
   }
   if(key==="color"){
     const m=M[S.material]; $("colorSub").textContent = m.name;
-    cards($("colorList"), m.colors.map(([n,c])=>({key:n,html:`<div class="sw" style="background:${c}"></div><div style="margin-top:8px">${n}</div>`})),
+    cards($("colorList"), m.colors.map(([n,bg])=>({key:n,html:`<div class="sw" style='background:${bg}'></div><div style="margin-top:8px">${n}</div>`})),
       S.color, k=>S.color=k, "small");
   }
-  if(key==="layout"){
-    $("roomTitle").value=S.title; $("stallCount").value=S.count; $("urinalCount").value=S.urinals;
-    renderLayouts();
+  if(key==="hardware"){
+    cards($("hardwareList"), Object.entries(CONFIG.hardware).map(([k,h])=>({key:k,html:
+      `${hardwareIcon(k,h.metal)}<h3>${h.name}</h3><p>${h.desc}</p>`})), S.hardware, k=>S.hardware=k);
   }
-  if(key==="custom"){ syncStalls(); renderCustomize(); }
+  if(key==="layout"){
+    const r=R(); $("roomTitle").value=r.title; $("stallCount").value=r.count; $("urinalCount").value=r.urinals;
+    renderRowTabs($("rowTabsLayout"), true); renderLayouts();
+  }
+  if(key==="custom"){ syncStalls(); renderRowTabs($("rowTabsCustom"), false); renderCustomize(); }
   if(key==="summary"){ renderSummary(); }
 }
 
 function renderLayouts(){
   cards($("layoutList"), Object.entries(CONFIG.layouts).map(([k,l])=>({key:k,html:
-    `${layoutIcon(k)}<h3 style="font-size:16px">${l.name}</h3><p>${l.desc}</p>`})), S.layout, k=>S.layout=k);
+    `${layoutIcon(k)}<h3 style="font-size:16px">${l.name}</h3><p>${l.desc}</p>`})), R().layout, k=>{
+      const before=flow().join();
+      R().layout=k;
+      if(flow().join()!==before) S.maxStep=S.step;   // the steps after this one change
+      renderSteps(); renderRowTabs($("rowTabsLayout"), true); });
 }
 
+// Tabs for the rows. On the layout step rows can be added and removed.
+function renderRowTabs(el, editable){
+  el.classList.toggle("hidden", !editable && S.rows.length<2);
+  const many=S.rows.length>1;
+  el.innerHTML = S.rows.map((r,i)=>`<span class="rt ${i===S.ri?"on":""}"><button type="button" data-ri="${i}">${esc(rowName(r,i))}${r.layout?"":' <span class="need">· pick a layout</span>'}</button>`
+      + (editable&&many ? `<button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(rowName(r,i))}">×</button>` : "") + `</span>`).join("")
+    + (editable ? `<button type="button" class="rt add" data-add="1">+ Add another row</button>` : "");
+  el.querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{ S.ri=+b.dataset.ri; renderStep(); });
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.del;
+    if(!confirm(`Remove ${rowName(S.rows[i],i)}?`)) return;
+    rowsChanged(()=>{ S.rows.splice(i,1); S.ri=Math.min(S.ri>i?S.ri-1:S.ri, S.rows.length-1); });
+  });
+  el.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>rowsChanged(()=>{ S.rows.push(newRow()); S.ri=S.rows.length-1; }));
+}
+function rowsChanged(change){
+  const before=flow().join(); change();
+  if(flow().join()!==before || !canNext()) S.maxStep=S.step;
+  renderSteps(); renderStep(); refreshNext();
+}
+const esc = t => String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
 /* ---------- icons ---------- */
+// handle, indicator lock and adjustable leg, shaded in the hardware's own tones
+function hardwareIcon(k,[hi,mid,lo]){
+  const f=`fill="url(#hw-${k})" stroke="${lo}"`;
+  return `<svg width="180" height="110" viewBox="0 0 180 110" aria-hidden="true"><defs><linearGradient id="hw-${k}"><stop offset="0" stop-color="${mid}"/><stop offset=".35" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs>
+    <path d="M22 18h14v10h-4v54h4v10H22z" ${f}/>
+    <circle cx="88" cy="55" r="25" ${f}/><path d="M72 49a17 17 0 0 1 32 0z" fill="#1f8a4c"/><rect x="84" y="55" width="8" height="18" rx="4" fill="${lo}"/>
+    <rect x="138" y="14" width="22" height="14" rx="2" ${f}/><rect x="144" y="28" width="10" height="56" ${f}/><rect x="132" y="84" width="34" height="9" rx="4" ${f}/></svg>`;
+}
 function layoutIcon(k){
   const wallL=k==="between"||k==="cornerL"||k==="doorsOnly", wallR=k==="between"||k==="cornerR"||k==="doorsOnly";
   let s=`<rect x="10" y="10" width="140" height="6" fill="#999"/>`;
@@ -394,29 +672,39 @@ function layoutIcon(k){
   [59,102].forEach(x=>s+=`<rect x="${x-(k==="doorsOnly"?3:2)}" y="16" width="${k==="doorsOnly"?6:4}" height="54" fill="${k==="doorsOnly"?"#999":"#cd093b"}"/>`);
   if(!wallL) s+=`<rect x="14" y="16" width="4" height="54" fill="#cd093b"/>`;
   if(!wallR) s+=`<rect x="142" y="16" width="4" height="54" fill="#cd093b"/>`;
-  s+=`<rect x="16" y="68" width="128" height="4" fill="#cd093b"/>`;
+  s+=`<rect x="16" y="68" width="128" height="4" fill="${k==="doorsOnly"?"#999":"#cd093b"}"/>`;
   [37,80,123].forEach(c=>s+=`<rect x="${c-12}" y="67" width="24" height="6" fill="#fff"/><line x1="${c-12}" y1="70" x2="${c+6}" y2="54" stroke="#cd093b" stroke-width="2"/>`);
   return `<svg width="160" height="86" viewBox="0 0 160 86">${s}</svg>`;
 }
 
 /* ---------- stalls ---------- */
+const depthsFor = m => CONFIG.sizes.depths.filter(d=>d<=m.sheetFt.w*FT);   // a divider is cut from one sheet
 function syncStalls(){
-  const Z=CONFIG.sizes, old=S.stalls, arr=[];
-  for(let i=0;i<S.count;i++) arr.push(old[i] || {w:Z.stdWidth, door:Z.stdDoor, swing:"in"});
-  S.stalls=arr;
+  const Z=CONFIG.sizes, depths=depthsFor(CONFIG.materials[S.material]);
+  S.rows.forEach(r=>{
+    const arr=[];
+    for(let i=0;i<r.count;i++) arr.push(r.stalls[i] || {w:Z.stdWidth, door:Z.stdDoor, swing:"in"});
+    if(!doorsOnly(r)) arr.forEach(s=>s.door=Math.min(s.door, s.w-150));   // room for the front pilasters
+    r.stalls=arr;
+    if(!depths.includes(r.depth)) r.depth=depths[depths.length-1];
+  });
 }
 
 function renderCustomize(){
   const Z=CONFIG.sizes, m=CONFIG.materials[S.material];
-  $("depth").innerHTML = Z.depths.map(d=>`<option ${d===S.depth?"selected":""}>${d}</option>`).join("");
+  const r=R();
+  $("custHead").textContent = S.rows.length>1 ? rowName(r,S.ri) : "All cubicles";
+  $("depth").innerHTML = depthsFor(m).map(d=>`<option ${d===r.depth?"selected":""}>${d}</option>`).join("");
   $("height").innerHTML = Z.heights.map(d=>`<option ${d===S.height?"selected":""}>${d}</option>`).join("");
   $("thickness").innerHTML = Object.keys(m.thickness).map(t=>`<option value="${t}" ${+t===+S.thickness?"selected":""}>${t} mm</option>`).join("");
+  $("thicknessWrap").parentElement.classList.toggle("hidden", Object.keys(m.thickness).length<2);   // nothing to choose
   $("install").value=S.install;
+  $("heightWrap").classList.toggle("hidden", Z.heights.length<2);
   $("depthWrap").classList.toggle("hidden", doorsOnly());
   $("custNote").textContent = doorsOnly()
-    ? "Doors only: enter each cubicle's clear opening between your existing walls as its width. Height is the door / pilaster panel height."
-    : "Widths are centre-to-centre of panels. Depth is measured from back wall to front face.";
-  $("stallEditor").innerHTML = S.stalls.map((s,i)=>`
+    ? "Doors only: open the list above and enter each door opening as the door size. Doors are 6 ft (1800 mm) high."
+    : "Widths are centre-to-centre of panels. Depth is measured from back wall to front face. Panels and doors are 6 ft (1800 mm) high.";
+  $("stallEditor").innerHTML = r.stalls.map((s,i)=>`
     <div class="stall"><b>Cubicle ${i+1}</b>
       <div class="row" style="margin-top:6px">
         <div class="fld"><label>Width</label><input type="number" min="700" max="2200" step="10" value="${s.w}" data-i="${i}" data-f="w"></div>
@@ -424,30 +712,31 @@ function renderCustomize(){
         <div class="fld"><label>Swing</label><select data-i="${i}" data-f="swing"><option value="in" ${s.swing==="in"?"selected":""}>In</option><option value="out" ${s.swing==="out"?"selected":""}>Out</option></select></div>
       </div></div>`).join("");
   $("stallEditor").querySelectorAll("[data-f]").forEach(el=>el.onchange=()=>{
-    const s=S.stalls[+el.dataset.i], f=el.dataset.f;
+    const s=r.stalls[+el.dataset.i], f=el.dataset.f;
     s[f] = f==="swing"? el.value : Math.max(+el.min, Math.min(+el.max, +el.value||0));
-    if(s.door > s.w-150) s.door = s.w-150;
+    s.door = Math.min(s.door, doorsOnly() ? s.w : s.w-150);
     renderCustomize();
   });
-  drawPlan($("drawing"));
+  drawPlan($("drawing"), r);
+  $("drawCap").textContent = rowDesc(r);
 }
 ["depth","height","thickness","install"].forEach(id=>$(id).addEventListener("change",e=>{
-  S[id] = +e.target.value;
+  (id==="depth" ? R() : S)[id] = +e.target.value;
   renderCustomize();
 }));
 
 /* ---------- plan drawing (top view) ---------- */
-function drawPlan(target){
-  const st=S.stalls, D=S.depth, total=st.reduce((a,s)=>a+s.w,0);
-  const U=S.urinals, uGap=600, uW=U? (U*700+300):0;
+function drawPlan(target, r){
+  const st=r.stalls, D=r.depth, total=st.reduce((a,s)=>a+s.w,0);
+  const U=r.urinals, uGap=600, uW=U? (U*700+300):0;
   const k = 640/(total+uW+(U?uGap:0)), pad=60;
   const W=(total+uW+(U?uGap:0))*k+pad*2, H=D*k+pad*2+80;
-  const L=S.layout, wallL=L==="between"||L==="cornerL"||L==="doorsOnly", wallR=L==="between"||L==="cornerR"||L==="doorsOnly";
+  const L=r.layout, wallL=L==="between"||L==="cornerL"||L==="doorsOnly", wallR=L==="between"||L==="cornerR"||L==="doorsOnly";
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:440px" font-family="system-ui" font-size="12">`;
   s+=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a7bd5"/></marker></defs>`;
   const y0=pad, yF=pad+D*k;
   s+=`<rect x="${pad-10}" y="${y0-10}" width="${W-2*pad+20}" height="10" fill="#9aa3ad"/>`;
-  s+=`<text x="${pad}" y="${y0-16}" font-weight="700" fill="#555">${(S.title||"ROOM").toUpperCase()}</text>`;
+  s+=`<text x="${pad}" y="${y0-16}" font-weight="700" fill="#555">${esc(rowName(r,S.rows.indexOf(r))).toUpperCase()}</text>`;
   if(wallL) s+=`<rect x="${pad-10}" y="${y0-10}" width="10" height="${D*k+40}" fill="#9aa3ad"/>`;
   const xEnd=pad+total*k;
   if(wallR) s+=`<rect x="${xEnd}" y="${y0-10}" width="10" height="${D*k+40}" fill="#9aa3ad"/>`;
@@ -458,7 +747,7 @@ function drawPlan(target){
   edges.forEach((ex,i)=>{
     const isWall=(i===0&&wallL)||(i===edges.length-1&&wallR);
     if(isWall) return;
-    if(doorsOnly()) s+=`<rect x="${ex-5}" y="${y0}" width="10" height="${D*k}" fill="#9aa3ad"/>`;   // existing wall
+    if(doorsOnly(r)) s+=`<rect x="${ex-5}" y="${y0}" width="10" height="${D*k}" fill="#9aa3ad"/>`;   // existing wall
     else s+=`<rect x="${ex-2}" y="${y0}" width="4" height="${D*k}" fill="${col}"/>`;
   });
   st.forEach((t,i)=>{
@@ -467,12 +756,12 @@ function drawPlan(target){
     s+=`<ellipse cx="${cx}" cy="${y0+34}" rx="15" ry="20" fill="#fff" stroke="#888"/><rect x="${cx-17}" y="${y0}" width="34" height="12" rx="3" fill="#fff" stroke="#888"/>`;
     s+=`<circle cx="${cx}" cy="${y0+34}" r="11" fill="${col}"/><text x="${cx}" y="${y0+38}" fill="#fff" text-anchor="middle" font-weight="700">${i+1}</text>`;
     // front: pilasters + door opening
-    const ds = cx-dw/2;
-    s+=`<rect x="${xa}" y="${yF-2}" width="${ds-xa}" height="5" fill="${col}"/><rect x="${ds+dw}" y="${yF-2}" width="${xb-ds-dw}" height="5" fill="${col}"/>`;
+    const ds = cx-dw/2, front = doorsOnly(r) ? "#9aa3ad" : col;
+    s+=`<rect x="${xa}" y="${yF-2}" width="${ds-xa}" height="5" fill="${front}"/><rect x="${ds+dw}" y="${yF-2}" width="${xb-ds-dw}" height="5" fill="${front}"/>`;
     // door leaf + swing
     const dir = t.swing==="in"?-1:1, hx=ds, ang=Math.PI/3;
     const ex=hx+dw*Math.cos(ang), ey=yF+dir*dw*Math.sin(ang);
-    s+=`<line x1="${hx}" y1="${yF}" x2="${ex}" y2="${ey}" stroke="#555" stroke-width="3"/>`;
+    s+=`<line x1="${hx}" y1="${yF}" x2="${ex}" y2="${ey}" stroke="${doorsOnly(r)?col:"#555"}" stroke-width="3"/>`;
     s+=`<path d="M${hx+dw} ${yF} A${dw} ${dw} 0 0 ${dir<0?0:1} ${ex} ${ey}" fill="none" stroke="#999" stroke-dasharray="3 3"/>`;
     s+=`<text x="${ds+dw/2}" y="${yF+(dir<0?16:-8)+(dir>0?0:0)}" text-anchor="middle" fill="#777" font-size="10">${t.door}</text>`;
     // width dim
@@ -492,101 +781,347 @@ function drawPlan(target){
   // overall width & depth
   s+=`<line x1="${pad}" y1="${yF+50}" x2="${xEnd}" y2="${yF+50}" stroke="#3a7bd5" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
   s+=`<text x="${(pad+xEnd)/2}" y="${yF+68}" text-anchor="middle" fill="#3a7bd5">${total} mm overall</text>`;
-  if(doorsOnly()){
-    s+=`<text x="${xEnd}" y="${y0-16}" text-anchor="end" fill="#7a828c" font-size="11">Grey = your existing walls · Red = new front &amp; doors</text>`;
+  if(doorsOnly(r)){
+    s+=`<text x="${xEnd}" y="${y0-16}" text-anchor="end" fill="#7a828c" font-size="11">Grey = your existing walls · Red = new doors</text>`;
   } else {
     s+=`<line x1="${pad-28}" y1="${y0}" x2="${pad-28}" y2="${yF}" stroke="#3a7bd5" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
     s+=`<text transform="translate(${pad-34} ${(y0+yF)/2}) rotate(-90)" text-anchor="middle" fill="#3a7bd5">Depth ${D} mm</text>`;
   }
   s+=`</svg>`;
   target.innerHTML=s;
-  $("drawCap").textContent = `${CONFIG.layouts[S.layout].name} · ${S.count} cubicle${S.count>1?"s":""}${S.urinals?` + ${S.urinals} urinal screen${S.urinals>1?"s":""}`:""}`;
 }
 
 /* ---------- pricing ---------- */
+const FT = 304.8;   // mm
+// Fallback when customers enter many different sizes: tries arrangements (up to a limit), starting from
+// the widest-first fit, and keeps the cheapest found.
+function searchCut(widths, sheetW, halfSheet){
+  const ws=widths.filter(w=>w>0).sort((a,b)=>b-a);
+  const charge = used => halfSheet && used <= sheetW/2 + 0.01 ? 0.5 : 1;
+  const cost = u => u.reduce((a,x)=>a+charge(x),0);
+  let best=[];
+  ws.forEach(w=>{ const k=best.findIndex(x=>sheetW-x>=w); if(k<0) best.push(w); else best[k]+=w; });
+  let bestCost=cost(best), steps=0;
+  const used=[], after=ws.map((_,i)=>ws.slice(i).reduce((a,b)=>a+b,0));   // width still to cut from piece i on
+  const search = i => {
+    if(++steps > 200000) return;
+    // lowest possible cost from here: sheets so far (their charge only rises) plus new sheets for whatever
+    // cannot fit in the room left on them (a sheet never costs less than 1 per full sheet width)
+    if(i<ws.length){
+      const room=used.reduce((a,u)=>a+sheetW-u,0);
+      if(cost(used) + Math.max(0, after[i]-room)/sheetW >= bestCost-1e-9) return;
+    }
+    if(i===ws.length){ const c=cost(used); if(c<bestCost-1e-9){ bestCost=c; best=[...used]; } return; }
+    const tried=new Set;
+    for(let k=0;k<used.length;k++){
+      if(sheetW-used[k]>=ws[i] && !tried.has(used[k])){ tried.add(used[k]); used[k]+=ws[i]; search(i+1); used[k]-=ws[i]; }
+    }
+    used.push(ws[i]); search(i+1); used.pop();
+  };
+  search(0);
+  return best;
+}
+
+// Cheapest way to cut pieces of these widths (mm) from sheets: a piece is never joined from two sheets,
+// offcuts are used for smaller pieces. Cost per sheet: 1, or 0.5 if halfSheet and it is used 50% or less.
+// Pieces come in only a few widths, so it lists every way one sheet can be filled and picks the cheapest
+// set of sheets (fewest sheets when the cost is equal). Returns the width used on each sheet.
+const cutCache=new Map;   // the estimate and the quote message ask for the same job
+function cutSheets(widths, sheetW, halfSheet){
+  const job=[sheetW, halfSheet, ...widths].join();
+  if(!cutCache.has(job)) cutCache.set(job, cutSheetsNow(widths, sheetW, halfSheet));
+  return cutCache.get(job);
+}
+function cutSheetsNow(widths, sheetW, halfSheet){
+  const count=new Map; widths.filter(w=>w>0).forEach(w=>count.set(w,(count.get(w)||0)+1));
+  const wd=[...count.keys()], need=wd.map(w=>count.get(w));
+  if(need.reduce((a,c)=>a*(c+1),1) > 120000) return searchCut(widths, sheetW, halfSheet);   // too many different sizes
+  const patterns=[];                                   // [pieces of each width, width used, cost]
+  (function fill(k, pcs, used){
+    if(k===wd.length){ if(used>0) patterns.push([pcs.slice(), used, halfSheet && used<=sheetW/2+0.01 ? 0.5 : 1]); return; }
+    for(let c=0; c<=need[k] && used+c*wd[k]<=sheetW+1e-9; c++){ pcs[k]=c; fill(k+1, pcs, used+c*wd[k]); }
+    pcs[k]=0;
+  })(0, wd.map(()=>0), 0);
+  const memo=new Map;
+  const best = left => {                               // cheapest {cost, sheets} for the pieces still to cut
+    const key=left.join();
+    if(memo.has(key)) return memo.get(key);
+    let res={cost:0, sheets:[]};
+    const first=left.findIndex(c=>c>0);
+    if(first>=0){
+      res={cost:Infinity, sheets:[]};
+      for(const [pcs,used,cost] of patterns){
+        if(!pcs[first] || pcs.some((c,k)=>c>left[k])) continue;
+        const r=best(left.map((c,k)=>c-pcs[k])), total=r.cost+cost;
+        if(total<res.cost-1e-9 || (Math.abs(total-res.cost)<1e-9 && r.sheets.length+1<res.sheets.length))
+          res={cost:total, sheets:[used, ...r.sheets]};
+      }
+    }
+    memo.set(key,res); return res;
+  };
+  return best(need).sheets;
+}
+
+// All rows are priced together: their board is cut from the same sheets and like items are added up.
 function calc(){
-  const m=CONFIG.materials[S.material], Z=CONFIG.sizes, H=CONFIG.hardware;
-  const toSqft = mm2 => mm2/1e6*10.7639;
-  const L=S.layout, wallL=L==="between"||L==="cornerL", wallR=L==="between"||L==="cornerR";
-  const n=S.count, total=S.stalls.reduce((a,s)=>a+s.w,0);
-  const panelH = S.height;                 // divider/door height
-  const pilH   = S.height + Z.floorGap;    // pilaster height (reaches floor)
-  const dividers = doorsOnly() ? 0 : (n+1) - (wallL?1:0) - (wallR?1:0);
-  const divArea  = dividers * S.depth * panelH;
-  const doorArea = S.stalls.reduce((a,s)=>a + s.door*panelH, 0);
-  const pilArea  = S.stalls.reduce((a,s)=>a + (s.w - s.door)*pilH, 0);
-  const urArea   = S.urinals * Z.urinal.w * Z.urinal.h;
-  const rate = m.ratePerSqft * (m.thickness[S.thickness]||1);
-  const waste = 1+CONFIG.wastage;
-  const lines=[];
-  const add=(item,qty,amount)=>lines.push({item,qty,amount});
-  const divSq=toSqft(divArea)*waste, doorSq=toSqft(doorArea)*waste, pilSq=toSqft(pilArea)*waste, urSq=toSqft(urArea)*waste;
-  if(dividers) add(`Divider panels (${S.depth}×${panelH} mm)`, `${dividers} pcs · ${divSq.toFixed(1)} sq.ft`, divSq*rate);
-  add(`Front pilasters`, `${pilSq.toFixed(1)} sq.ft`, pilSq*rate);
-  add(`Doors`, `${n} pcs · ${doorSq.toFixed(1)} sq.ft`, doorSq*rate);
-  if(S.urinals) add(`Urinal screens (${Z.urinal.w}×${Z.urinal.h} mm)`, `${S.urinals} pcs · ${urSq.toFixed(1)} sq.ft`, urSq*rate);
-  const pilasterCount = n*2; // two pilaster pieces per cubicle front
-  add(`Door hardware set – SS 304 (hinges, lock & indicator, hook, handle)`, `${n} sets`, n*H.doorSet);
-  add(`Adjustable SS legs (floor mounted)`, `${pilasterCount} pcs`, pilasterCount*H.pilasterLeg);
-  const fixSets = doorsOnly() ? n+1 : dividers+n;   // doors only: pilaster-to-wall fixings
-  add(doorsOnly() ? `Wall fixing brackets` : `Panel brackets & fixings`, `${fixSets} sets`, fixSets*H.bracketPerPanel);
-  if(S.urinals) add(`Urinal screen brackets`, `${S.urinals} sets`, S.urinals*H.urinalBracketSet);
-  if(S.install) add(`Installation`, `${n} cubicle${n>1?"s":""}${S.urinals?` + ${S.urinals} screen${S.urinals>1?"s":""}`:""}`, n*CONFIG.installPerCubicle + S.urinals*CONFIG.installPerUrinal);
-  const sub = lines.reduce((a,l)=>a+l.amount,0), vat=sub*CONFIG.vatRate;
-  return {lines, sub, vat, total:sub+vat, totalWidth:total, panelH};
+  const m=CONFIG.materials[S.material], Z=CONFIG.sizes, H=CONFIG.hardware[S.hardware], D=CONFIG.doorOnly;
+  const items=new Map();                                   // item name -> {unit, q, amount}
+  const add=(item,unit,q,price)=>{ if(!q) return; const it=items.get(item)||{unit,q:0,amount:0}; it.q+=q; it.amount+=q*price; items.set(item,it); };
+  const pieces=[]; let dividers=0, doors=0, urinals=0, fronts=0, cubicles=0, onlyDoors=0;
+  S.rows.forEach(r=>{
+    const st=r.stalls, n=r.count, U=r.urinals, only=doorsOnly(r), L=r.layout;
+    const wallL=L==="between"||L==="cornerL", wallR=L==="between"||L==="cornerR";
+    // board: every piece is the full sheet height, so only the widths matter
+    const openEnds = only ? 0 : (wallL?0:1) + (wallR?0:1);
+    const div = only ? 0 : n-1+openEnds;
+    const side = s => (s.w-s.door)/2;                     // front pilaster on each side of a door
+    const pilasters = only ? [] : [side(st[0]), ...st.slice(1).map((s,i)=>side(st[i])+side(s)), side(st[n-1])];
+    pieces.push(...Array(div).fill(r.depth), ...st.map(s=>s.door), ...pilasters);   // urinal screens have their own fixed price
+    dividers+=div; doors+=n; urinals+=U; if(!only) fronts++;
+    if(only){
+      onlyDoors+=n;
+      add(`SS D-pole hardware set (hinges, lock, hook, handle)`, "set", n, D.hardwareSet);
+      add(`D-pole door stopper (2 pcs per set)`, "set", n, D.dPoleSet);
+    } else {
+      cubicles+=n;
+      const width=st.reduce((a,s)=>a+s.w,0), rails=Math.ceil(width/CONFIG.topRailLength);   // part lengths are charged in full, per row
+      add(`Door hardware set – ${H.fittings} (hinges, lock & indicator, hook, handle)`, "set", n, H.doorSet);
+      add(`Adjustable legs – ${H.fittings} (floor mounted)`, "pc", n*CONFIG.legsPerCubicle, H.leg);
+      add(`Channel set – ${H.rails} (2 U channels + 2 door channels)`, "set", n, H.channelSet);
+      add(`Top rail – ${H.rails} (${CONFIG.topRailLength} mm lengths)`, "length", rails, H.topRail);
+      add(`F-channel for open end – ${H.rails}`, "pc", openEnds, H.fChannel);
+    }
+  });
+  const F=m.sheetFt, W=F.w*FT, used=cutSheets(pieces, W, m.halfSheet), sheets=used.length;
+  const halves = m.halfSheet ? used.filter(u => u <= W/2 + 0.01).length : 0;   // used 50% or less
+  const sqft = (sheets - halves/2) * F.w*F.h;
+  const parts=[dividers&&pl(dividers,"divider panel"), fronts&&"front pilasters", pl(doors,"door")].filter(Boolean).join(", ");
+  const lines=[{item:`${m.short} board ${S.thickness} mm, full ${F.h}×${F.w} ft sheets (${parts})`,
+    qty:`${pl(sheets,"sheet")}${halves?` (${halves} at half price)`:""} · ${sqft} sq.ft`, amount:sqft*m.ratePerSqft*m.thickness[S.thickness]}];
+  items.forEach((it,item)=>lines.push({item, qty:pl(it.q,it.unit), amount:it.amount}));
+  if(urinals) lines.push({item:`Urinal screens ${Z.urinal.w}×${Z.urinal.h} mm (board, hardware & installation included)`, qty:pl(urinals,"pc"), amount:urinals*CONFIG.urinalScreen, urinal:true});
+  if(S.install) lines.push({item:`Installation`, qty:[cubicles&&pl(cubicles,"cubicle"), onlyDoors&&pl(onlyDoors,"door")].filter(Boolean).join(" + "),
+    amount:(cubicles+onlyDoors)*CONFIG.installPerCubicle});
+  lines.forEach(l=>l.amount=Math.round(l.amount*(1+CONFIG.vatRate)));   // VAT is included in each amount, not listed; whole rupees so the lines add up to the total
+  return {lines, total:lines.reduce((a,l)=>a+l.amount,0), doors, panelH:S.height};
 }
 
 function renderSummary(){
+  if(!S.quoteNo){ S.quoteNo=newQuoteNo(); S.quoteDate=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }
+  $("qNo").textContent=S.quoteNo; $("qDate").textContent=S.quoteDate; renderCustomer();
   const m=CONFIG.materials[S.material], q=calc();
-  $("sumSub").textContent = (S.title? S.title+" · ":"") + `${S.count} cubicle${S.count>1?"s":""} in ${m.short}`;
+  const one=S.rows.length===1, allDoors=!needHardware();
+  $("sumSub").textContent = (one ? (S.rows[0].title ? S.rows[0].title+" · " : "") : `${S.rows.length} rows · `) + `${pl(q.doors, allDoors?"door":"cubicle")} in ${m.short}`;
   $("quoteTable").innerHTML = `<tr><th>Item</th><th>Qty</th><th class="r">Amount</th></tr>` +
     q.lines.map(l=>`<tr><td>${l.item}</td><td>${l.qty}</td><td class="r">${money(l.amount)}</td></tr>`).join("") +
-    `<tr><td colspan="2"><b>Subtotal</b></td><td class="r"><b>${money(q.sub)}</b></td></tr>
-     <tr><td colspan="2">VAT ${Math.round(CONFIG.vatRate*100)}%</td><td class="r">${money(q.vat)}</td></tr>
-     <tr class="tot"><td colspan="2">Total</td><td class="r">${money(q.total)}</td></tr>`;
+    `<tr class="tot"><td colspan="2">Total</td><td class="r">${money(q.total)}</td></tr>`;
   $("bigTotal").textContent = money(q.total);
-  $("perStall").textContent = `≈ ${money(q.total/S.count)} per cubicle`;
+  $("perStall").textContent = `≈ ${money(q.total/q.doors)} per ${allDoors?"door":"cubicle"}`;
+  const ct=custLines().total;   // the customer letter rounds each price per set up to a whole rupee
+  $("custTotal").textContent = ct!==q.total ? `Customer quotation total: ${money(ct)} (price per set rounded up)` : "";
   const spec = [
-    ["Material", `${m.name}, ${S.thickness} mm`], ["Colour", colorName()], ["Mounting", CONFIG.mounting],
-    ["Layout", CONFIG.layouts[S.layout].name], ["Cubicles", S.count],
-    ["Urinal screens", S.urinals||"None"], ["Overall width", `${q.totalWidth} mm`],
-    doorsOnly() ? ["Door height", `${q.panelH} mm`] : ["Depth × height", `${S.depth} × ${q.panelH} mm`],
-    ["Installation", S.install?"Included":"Supply only"]
+    ["Material", `${m.name}, ${S.thickness} mm`], ["Colour", colorName()], ["Hardware", hardwareName()], ...(allDoors ? [] : [["Mounting", CONFIG.mounting]]),
+    ["Height", `${q.panelH} mm`], ["Installation", S.install?"Included":"Supply only"],
+    ...S.rows.map((r,i)=>[esc(rowName(r,i)), `${rowDesc(r)} · ${r.stalls.reduce((a,s)=>a+s.w,0)} mm wide${doorsOnly(r)?"":` · ${r.depth} mm deep`}`])
   ];
   $("specList").innerHTML = spec.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
-  drawPlan($("sumDrawing"));
-  $("disclaimer").textContent = `Includes ${Math.round(CONFIG.wastage*100)}% cutting allowance. This is an estimate based on standard sizes; the final price is confirmed after our team measures your site. Transport outside the valley may be charged separately.`;
+  const box=$("sumDrawing"); box.innerHTML="";
+  S.rows.forEach(r=>{ const d=document.createElement("div"); box.append(d); drawPlan(d, r); });
+  $("disclaimer").textContent = `${m.halfSheet ? "Board is charged by the sheet: half price for a sheet used 50% or less, full price above that." : "Board is charged in full sheets."} Prices are for the sizes shown; final sizes are confirmed after our team measures your site. Transport outside the valley may be charged separately.`;
 }
 
+// Quotation number: CSQ-YYMMDD-XXXX, made when the quotation is first shown and kept until "New quotation".
+// XXXX is random (about a million per day), and numbers already used on this computer are never repeated.
+function newQuoteNo(){
+  const d=new Date(), ymd=[d.getFullYear()%100, d.getMonth()+1, d.getDate()].map(n=>String(n).padStart(2,"0")).join("");
+  const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", used=JSON.parse(localStorage.getItem("csQuoteNos")||"[]");
+  let no;
+  do { const r=crypto.getRandomValues(new Uint32Array(4)); no=`CSQ-${ymd}-${[...r].map(x=>abc[x%abc.length]).join("")}`; } while(used.includes(no));
+  used.push(no); localStorage.setItem("csQuoteNos", JSON.stringify(used.slice(-5000)));
+  return no;
+}
+const CUST=[["cName","Customer"],["cCompany","Company"],["cPhone","Phone"],["cEmail","Email"],["cSite","Site address"]];
+function renderCustomer(){
+  $("qBy").textContent = $("cBy").value.trim() || "–";
+  $("custPrint").innerHTML = CUST.filter(([id])=>$(id).value.trim()).map(([id,label])=>`<dt>${label}</dt><dd>${esc($(id).value.trim())}</dd>`).join("")
+    + ($("cNote").value.trim() ? `<dt>Notes</dt><dd>${esc($("cNote").value.trim()).replace(/\n/g,"<br>")}</dd>` : "");
+}
+// name and phone are needed before the quotation goes out
+function customerReady(){
+  const missing=["cName","cPhone"].filter(id=>!$(id).value.trim());
+  ["cName","cPhone"].forEach(id=>$(id).parentElement.classList.toggle("bad", missing.includes(id)));
+  if(missing.length){ alert("Enter the customer's name and phone first."); $(missing[0]).focus(); }
+  return !missing.length;
+}
+const waNumber = p => { const d=p.replace(/\D/g,""); return d.length===10 && d[0]==="9" ? "977"+d : d; };   // Nepal mobile numbers
 function quoteText(){
-  const m=CONFIG.materials[S.material], q=calc();
+  const m=CONFIG.materials[S.material], q=calc(), v=id=>$(id).value.trim();
   return [
-    `Cubicle quotation request – Carpenters Stop`,
-    `Name: ${$("cName").value}`, `Phone: ${$("cPhone").value}`, `Site: ${$("cSite").value}`,
-    ``,
-    `Room: ${S.title||"-"}`, `Material: ${m.name} ${S.thickness}mm, ${colorName()}`,
-    `Mounting: ${CONFIG.mounting}`, `Layout: ${CONFIG.layouts[S.layout].name}`,
-    `Cubicles: ${S.count} | Urinal screens: ${S.urinals}`,
-    `Widths: ${S.stalls.map(s=>s.w).join(" / ")} mm |${doorsOnly()?"":` Depth ${S.depth} mm |`} Height ${q.panelH} mm`,
-    `Installation: ${S.install?"Yes":"No"}`,
-    `Estimated total: ${money(q.total)} (incl. VAT)`,
-    $("cNote").value?`Notes: ${$("cNote").value}`:""
+    `Dear ${v("cName")},`, ``,
+    `Thank you for your enquiry. Here is your restroom cubicle quotation from Carpenters Stop.`, ``,
+    `Quotation No: ${S.quoteNo}`, `Date: ${S.quoteDate}`,
+    ...(v("cCompany") ? [`Company: ${v("cCompany")}`] : []), ...(v("cSite") ? [`Site: ${v("cSite")}`] : []), ``,
+    `Material: ${m.name} ${S.thickness}mm, ${colorName()}`,
+    `Hardware: ${hardwareName()}`, ...(needHardware() ? [`Mounting: ${CONFIG.mounting}`] : []), `Height: ${q.panelH} mm`,
+    ...S.rows.flatMap((r,i)=>[``, `${rowName(r,i)}: ${CONFIG.layouts[r.layout].name}`,
+      `  ${pl(r.count, doorsOnly(r)?"door":"cubicle")} | Urinal screens (${CONFIG.sizes.urinal.w}×${CONFIG.sizes.urinal.h} mm): ${r.urinals}`,
+      `  Widths: ${r.stalls.map(s=>s.w).join(" / ")} mm | Doors: ${r.stalls.map(s=>s.door).join(" / ")} mm${doorsOnly(r)?"":` | Depth ${r.depth} mm`}`]),
+    ``, `Installation: ${S.install?"Included":"Not included"}`,
+    `Total: ${money(q.total)}`,
+    ...(v("cNote") ? [``, v("cNote")] : []),
+    ``, `Final sizes are confirmed after our team measures your site.`,
+    ``, `Regards,`, ...(v("cBy") ? [v("cBy")] : []), `Carpenters Stop · ${CONFIG.company.phone} · ${CONFIG.company.email}`
   ].join("\n");
 }
-$("sendWa").onclick=()=>window.open(`https://wa.me/${CONFIG.company.whatsapp}?text=${encodeURIComponent(quoteText())}`,"_blank");
-$("sendMail").onclick=()=>location.href=`mailto:${CONFIG.company.email}?subject=${encodeURIComponent("Cubicle quotation request")}&body=${encodeURIComponent(quoteText())}`;
+/* ---------- customer quotation letter ----------
+   One line per row of cubicles (or doors) with a price per set, then urinal partitions. No cost breakdown.
+   Each row's share of the total (board is cut for all rows together) follows what that row would cost on
+   its own; the price per set is rounded up to a whole rupee so Unit x Price = Amount. */
+function custLines(){
+  const q=calc(), Lt=CONFIG.letter, m=CONFIG.materials[S.material], B=Lt.board[S.material];
+  const urinal=q.lines.find(l=>l.urinal), rest=q.total-(urinal?urinal.amount:0);
+  const saved=S.rows, alone=saved.map(r=>{ S.rows=[r]; const c=calc(); return c.total-(c.lines.find(l=>l.urinal)?.amount||0); });
+  S.rows=saved;
+  const sum=alone.reduce((a,b)=>a+b,0);
+  const code=hasColors() ? (S.color.split(" - ")[1] ? `(color code: ${S.color.split(" - ")[1]})` : `(color: ${S.color})`) : "";
+  const board=`${S.thickness} mm`;
+  const verb=S.install ? "Providing & fixing" : "Supplying", fixing=S.install ? "providing and fixing in position" : "supplying";
+  const uniq=a=>[...new Set(a)].join(" / ");
+  const colour=hasColors() ? (S.color.split(" - ")[1] ? "Colour code "+S.color.split(" - ")[1] : S.color) : colorName();
+  const kv=rows=>`<dl class="kv">${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join("")}</dl>`;
+  let propsShown=false;
+  const props=()=>{ if(propsShown) return ""; propsShown=true;
+    return `<div class="sh">${B.name} properties</div><ul class="props">${B.props.map(p=>Array.isArray(p)?`<li class="w">${esc(p[1])}</li>`:`<li>${esc(p)}</li>`).join("")}</ul>`+
+      (B.note ? `<div class="spn"><b>Special note:</b> ${esc(B.note)}</div>` : ""); };
+  const hwList=(hw,openEnd)=>`<div class="sh">Hardware ${S.install?"supplied & fixed":"supplied"} · made from ${esc(hw.made)}</div>`+
+    `<div class="hwg">${hw.items.filter(x=>x[2]!=="fEnd"||openEnd).map(([n,sp])=>`<div><b>${esc(n)}</b><span>${esc(sp)}</span></div>`).join("")}</div>`;
+  const lines=saved.map((r,i)=>{
+    const n=r.count, price=Math.ceil(rest*alone[i]/sum/n), only=doorsOnly(r), L=r.layout;
+    const openEnd=!only && L!=="between", hw=Lt.hardware[only?"doorOnly":S.hardware];
+    const W=uniq(r.stalls.map(s=>s.w)), Dw=uniq(r.stalls.map(s=>s.door));
+    const desc = only
+      ? `<div class="ds">${verb} restroom cubicle doors on existing cubicle walls.</div>`+
+        kv([["Door width",`${Dw} mm`],["Door height",`${S.height} mm`],["Doors",`${board} ${B.name}`],["Colour",esc(colour)]])
+      : `<div class="ds">${verb} self-supporting${CONFIG.mounting?", "+CONFIG.mounting.toLowerCase():""} restroom cubicles.</div>`+
+        kv([["Cubicle size",`W ${W} × D ${r.depth} × H ${Lt.shownHeight} mm`],["Door width",`${Dw} mm`],
+            ["Front panels",`${board} ${B.name} (doors &amp; pilasters)`],["Dividers",`${board} ${B.name}, ${r.depth} mm`],["Colour",esc(colour)]]);
+    return {title: only ? "Restroom Cubicle Doors" : "Restroom Cubicle", sub: r.title,
+      desc: desc+props()+hwList(hw,openEnd), unit:n, price, amount:n*price};
+  });
+  if(urinal){
+    const U=S.rows.reduce((a,r)=>a+r.urinals,0), Z=CONFIG.sizes.urinal;
+    const made=needHardware() ? Lt.hardware[S.hardware].made : "SS";
+    lines.push({title:"Urinal Partition", sub:`${Z.w} × ${Z.h} mm`,
+      desc:`<div class="ds">${verb} urinal modesty partitions.</div>`+
+        kv([["Size",`${Z.w} mm W × ${Z.h} mm H`],["Panels",`${board} ${B.name}`],["Colour",esc(colour)],["Hardware",`Necessary hardware made out of ${esc(made)}${S.install?", fixed in position":""}`]])+props(),
+      unit:U, price:urinal.amount/U, amount:urinal.amount});
+  }
+  return {lines, total:lines.reduce((a,l)=>a+l.amount,0), material:m.short};
+}
+function ordinalDate(d=new Date()){
+  const n=d.getDate(), s=(n%100>10&&n%100<14)?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th");
+  return `${n}<sup>${s}</sup> ${d.toLocaleDateString("en-GB",{month:"short"})} ${d.getFullYear()}`;
+}
+// amount in words, Nepali/Indian grouping: 2,51,052 -> Two Lakh Fifty One Thousand Fifty Two
+function inWords(n){
+  const a=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],
+        t=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  const two=x=>x<20?a[x]:t[Math.floor(x/10)]+(x%10?" "+a[x%10]:"");
+  const three=x=>(x>=100?a[Math.floor(x/100)]+" Hundred"+(x%100?" ":""):"")+two(x%100);
+  n=Math.round(n); if(!n) return "Zero";
+  return [[Math.floor(n/1e7),"Crore"],[Math.floor(n/1e5)%100,"Lakh"],[Math.floor(n/1e3)%100,"Thousand"],[n%1000,""]]
+    .filter(([x])=>x).map(([x,w],i)=>(i===0&&w==="Crore"&&x>999?inWords(x):three(x))+(w?" "+w:"")).join(" ");
+}
+function renderCustDoc(){
+  const Lt=CONFIG.letter, c=custLines(), v=id=>$(id).value.trim(), num=n=>Math.round(n).toLocaleString("en-IN");
+  const m=CONFIG.materials[S.material];
+  const fmt=t=>esc(t).replace(/\*\*(.+?)(\*\*|$)/gm,"<b>$1</b>").replace(/\{board\}/g, c.material);
+  const para=t=>{                                              // bullets and sub-bullets from the terms text
+    let html="", list=null;
+    t.split("\n").forEach(line=>{
+      const b=line.match(/^• (.*)/), sub=line.match(/^\s+o (.*)/);
+      if(b){ if(!list){ html+="<ul>"; list=1; } html+=`<li>${fmt(b[1])}`; }
+      else if(sub){ html+=`<ul style="list-style:circle;margin:0"><li>${fmt(sub[1])}</li></ul>`; }
+      else { if(list){ html+="</ul>"; list=null; } html+=`<p style="margin:0 0 3px">${fmt(line)}</p>`; }
+    });
+    return html+(list?"</ul>":"");
+  };
+  const dl=rows=>`<dl>${rows.filter(([,x])=>x).map(([k,x])=>`<dt>${k}</dt><dd>${esc(x)}</dd>`).join("")}</dl>`;
+  const nCub=S.rows.filter(r=>!doorsOnly(r)).reduce((a,r)=>a+r.count,0), nDoor=S.rows.filter(r=>doorsOnly(r)).reduce((a,r)=>a+r.count,0),
+        nUr=S.rows.reduce((a,r)=>a+r.urinals,0);
+  const scope=[nCub&&pl(nCub,"cubicle"), nDoor&&pl(nDoor,"door"), nUr&&pl(nUr,"urinal partition")].filter(Boolean).join(", ");
+  const terms=Lt.terms.map(([h,t])=>[h, (Lt.termsFor[S.material]||{})[h] ?? t]).map(([h,t])=>`<div class="sec">${h?`<h3>${esc(h.replace(/:$/,""))}</h3>`:`<h3>Terms of Payment</h3>`}${para(h.includes("INSTALLATION")&&!S.install ? Lt.supplyOnlyInstall : h ? t : t.replace(/^Terms of Payment:\n/,""))}</div>`).join("");
+  $("custDoc").innerHTML = `<table class="pg"><thead><tr><td>
+      <div class="lh"><div class="brand"><img src="logo.png" alt=""><div><div class="n">${esc(Lt.company)}</div><div class="t">Restroom Cubicles</div></div></div>
+        <div class="addr">${esc(Lt.address)}<br><b>${esc(Lt.phones)}</b><br>${esc(CONFIG.company.email)}</div></div>
+    </td></tr></thead><tbody><tr><td>
+    <div class="band"><h2>QUOTATION</h2><div class="meta"><span>Quotation No.</span><b>${esc(S.quoteNo)}</b><span>Date</span><b>${ordinalDate()}</b>${v("cBy")?`<span>Prepared by</span><b>${esc(v("cBy"))}</b>`:""}</div></div>
+    <div class="cards">
+      <div class="card"><div class="k">To</div><div class="who">${esc(v("cName"))}</div>${dl([["Company",v("cCompany")],["Site",v("cSite")],["Phone",v("cPhone")],["Email",v("cEmail")]])}</div>
+      <div class="card"><div class="k">Project</div>${dl([["Material",`${m.name}, ${S.thickness} mm`],["Colour",colorName()],["Hardware",hardwareName()],["Scope",scope],["Installation",S.install?"Included":"Supply only"]])}</div>
+    </div>
+    <p class="subj">Subject: Quotation for ${esc(c.material.toUpperCase())} Restroom Cubicles</p>
+    <p>Dear Sir/Madam,</p>
+    <p style="margin-top:8px">We are pleased to submit our commercial proposal for the ${S.install ? "supply and installation" : "supply"} of restroom cubicle solutions for your project.</p>
+    <p>This proposal has been prepared based on the proposed layout and project requirements. It includes <b>the conceptual layout diagram, technical specifications, estimated project cost, and applicable terms and conditions</b> for your review and consideration.</p>
+    <p>Our objective is to deliver a practical, durable, and aesthetically refined restroom solution while ensuring quality workmanship and value for your investment.</p>
+    <h3>Proposed layout</h3>
+    <div class="plans" style="grid-template-columns:repeat(${Math.min(S.rows.length,2)},1fr)">${S.rows.map((r,i)=>`<div class="plan"><div id="cdPlan${i}"></div><div class="cap">${esc(rowDesc(r))} · ${r.stalls.reduce((a,s)=>a+s.w,0)} mm wide${doorsOnly(r)?"":` · ${r.depth} mm deep`}</div></div>`).join("")}</div>
+    <div class="pricepg">
+    <h3>1. Price</h3>
+    <table class="pt">
+      <thead><tr><th style="width:5%">S.N.</th><th>Particulars</th><th style="width:8%">Unit<br>(Set)</th><th style="width:11%">Price<br>(Per Set)</th><th style="width:13%">Amount<br>(Rs.)</th></tr></thead>
+      <tbody>${c.lines.map((l,i)=>`<tr><td class="c">${i+1}</td><td><div class="it">${l.title}${l.sub?`<small>${esc(l.sub)}</small>`:""}</div>${l.desc}</td><td class="c">${l.unit}</td><td class="r">${num(l.price)}</td><td class="r amt">${num(l.amount)}</td></tr>`).join("")}
+      <tr class="tot"><td colspan="4" style="text-align:right">Total</td><td class="r">Rs. ${num(c.total)}</td></tr></tbody>
+    </table>
+    <p class="words">Amount in words: <b>Rupees ${inWords(c.total)} Only</b></p>
+    ${v("cNote") ? `<div class="note"><b>Note:</b> ${esc(v("cNote")).replace(/\n/g,"<br>")}</div>` : ""}
+    </div>
+    <div class="terms">${terms}
+    <p class="closing">We hope that you will oblige us with your valuable order. Kindly get in touch in case you need further assistance.</p>
+    <div class="sign">Thank you<br>Yours faithfully,<br>${v("cBy") ? `<b>${esc(v("cBy"))}</b><br>` : ""}${esc(Lt.signOff)}</div></div>
+  </td></tr></tbody></table>`;
+  S.rows.forEach((r,i)=>drawPlan($("cdPlan"+i), r));
+  // keep all prices on page 2: lay the letter out at print width and shrink the item text until the price part fits
+  const doc=$("custDoc"), pp=doc.querySelector(".pricepg"), hold=doc.style.cssText, mm=96/25.4, room=232;   // room: A4 less margins and letterhead, mm
+  doc.style.cssText="display:block;position:absolute;left:-9999px;top:0;width:182mm";
+  let lvl=0;
+  while(lvl<3 && pp.offsetHeight/mm>room){ lvl++; pp.className="pricepg "+["t1","t1 t2","t1 t2 t3"][lvl-1]; }
+  // the terms, closing and sign-off share page 3: shrink their text a little if they would run over
+  const tp=doc.querySelector(".terms"); let fs=14;
+  while(fs>10.5 && tp.offsetHeight/mm>room){ fs-=0.5; tp.style.fontSize=fs+"px"; }
+  doc.style.cssText=hold;
+  return c;
+}
+$("sendCust").onclick=()=>{
+  if(!customerReady()) return;
+  renderCustDoc(); document.body.classList.add("print-cust");
+  printName=`Quotation ${S.quoteNo} - ${$("cName").value.trim()}`;
+  window.print();
+};
+addEventListener("afterprint",()=>{ document.body.classList.remove("print-cust"); printName=""; });
+$("sendPrint").onclick=()=>{ if(customerReady()) window.print(); };
+$("sendWa").onclick=()=>{ if(customerReady()) window.open(`https://wa.me/${waNumber($("cPhone").value)}?text=${encodeURIComponent(quoteText())}`,"_blank"); };
+$("sendMail").onclick=()=>{ if(customerReady()) location.href=`mailto:${encodeURIComponent($("cEmail").value.trim())}?subject=${encodeURIComponent(`Quotation ${S.quoteNo} – Carpenters Stop`)}&body=${encodeURIComponent(quoteText())}`; };
+["cName","cCompany","cPhone","cEmail","cSite","cBy","cNote"].forEach(id=>$(id).addEventListener("input",()=>{ $(id).parentElement.classList.remove("bad"); renderCustomer(); }));
+$("cBy").value=localStorage.getItem("csPreparedBy")||"";                  // the sales person is remembered on this computer
+$("cBy").addEventListener("change",()=>localStorage.setItem("csPreparedBy",$("cBy").value.trim()));
+// the saved PDF is named after the quotation number
+let pageTitle=document.title, printName="";
+addEventListener("beforeprint",()=>{ if(S.quoteNo){ pageTitle=document.title; document.title=printName||`Quotation ${S.quoteNo} (internal)`; } });
+addEventListener("afterprint",()=>document.title=pageTitle);
 
 /* ---------- layout step inputs ---------- */
 $("stallCount").innerHTML = Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join("");
 $("urinalCount").innerHTML = Array.from({length:11},(_,i)=>`<option>${i}</option>`).join("");
-$("roomTitle").oninput=e=>S.title=e.target.value;
-$("stallCount").onchange=e=>S.count=+e.target.value;
-$("urinalCount").onchange=e=>S.urinals=+e.target.value;
+$("roomTitle").oninput=e=>{ R().title=e.target.value; renderRowTabs($("rowTabsLayout"), true); };
+$("stallCount").onchange=e=>R().count=+e.target.value;
+$("urinalCount").onchange=e=>R().urinals=+e.target.value;
 
 /* ---------- nav ---------- */
 $("btnNext").onclick=()=>{ if(canNext()) go(S.step+1); };
 $("btnPrev").onclick=()=>{ if(S.step>1) go(S.step-1); };
-$("btnReset").onclick=()=>{ if(confirm("Start over? Your selections will be cleared.")) location.reload(); };
+$("btnReset").onclick=()=>{ if(confirm("Start a new quotation? This one will be cleared.")) location.reload(); };
 
 $("hdrPhone").textContent=CONFIG.company.phone; $("hdrEmail").textContent=CONFIG.company.email;
 $("perkPhone").textContent=CONFIG.company.phone; $("yr").textContent=new Date().getFullYear();
